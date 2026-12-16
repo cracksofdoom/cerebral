@@ -54,6 +54,11 @@ export const commands = {
 	listGoalStatuses: (notebookId: string | null, utcOffsetMinutes: number, options?: InvokeOptions) => __TAURI_INVOKE<GoalStatus[]>("list_goal_statuses", { notebookId, utcOffsetMinutes }, options),
 	logReadingSession: (session: SessionInput, options?: InvokeOptions) => __TAURI_INVOKE<null>("log_reading_session", { session }, options),
 	getStudyOverview: (utcOffsetMinutes: number, options?: InvokeOptions) => __TAURI_INVOKE<StudyOverview>("get_study_overview", { utcOffsetMinutes }, options),
+	/**
+	 * Enables the menu commands that apply to the current screen and retitles the toggles.
+	 * Synchronous so it runs on the main thread, where the menu lives.
+	 */
+	updateMenu: (update: MenuUpdate, options?: InvokeOptions) => __TAURI_INVOKE<null>("update_menu", { update }, options),
 };
 
 /** Built-in Tauri events */
@@ -258,6 +263,15 @@ export type Intervals = {
 	easy: number,
 };
 
+/**  What the webview tells the menu bar after each change of screen or state. */
+export type MenuUpdate = {
+	/**  Ids of the commands the current screen can perform. */
+	enabled: string[],
+	sidebarVisible: boolean,
+	notesVisible: boolean,
+	focusMode: boolean,
+};
+
 export type Notebook = {
 	id: string,
 	title: string,
@@ -356,7 +370,7 @@ export type Source = {
 	highlightCount: number,
 };
 
-export type SourceKind = "pdf" | "epub" | "text" | "markdown" | "video" | "audio" | "youtube" | "link";
+export type SourceKind = "pdf" | "epub" | "text" | "markdown" | "docx" | "image" | "video" | "audio" | "youtube" | "link";
 
 export type StudyOverview = {
 	minutesToday: number,

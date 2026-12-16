@@ -20,9 +20,10 @@ export function goalSummary(status: GoalStatus, totalPages?: number | null): str
       if (status.health === "done") return "Finished";
       if (status.health === "overdue") return "Past the finish date";
       const needed = status.dailyProgressNeeded ?? 0;
+      const pages = Math.max(1, Math.ceil(needed * (totalPages ?? 0)));
       const pace = totalPages
-        ? `${Math.max(1, Math.ceil(needed * totalPages))} pages/day`
-        : `${formatPercent(needed)}/day`;
+        ? `${pages} ${pages === 1 ? "page" : "pages"} a day`
+        : `${formatPercent(needed)} a day`;
       const days = status.daysLeft ?? 0;
       return `${pace} · ${days} ${days === 1 ? "day" : "days"} left`;
     }

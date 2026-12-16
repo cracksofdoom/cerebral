@@ -21,6 +21,15 @@ const EXTENSIONS = [
   "txt",
   "md",
   "markdown",
+  "docx",
+  "png",
+  "jpg",
+  "jpeg",
+  "gif",
+  "webp",
+  "avif",
+  "bmp",
+  "svg",
   "mp4",
   "m4v",
   "mov",
@@ -50,7 +59,7 @@ export function useImportFiles(notebookId: string) {
         // identifies files by content anyway.
         filters: isMobilePlatform
           ? undefined
-          : [{ name: "Documents & media", extensions: EXTENSIONS }],
+          : [{ name: "Documents, images and media", extensions: EXTENSIONS }],
       });
     } catch (error) {
       toast.error(errorMessage(error));
@@ -98,10 +107,13 @@ export function AddSourceMenu({
   notebookId,
   trigger,
   align = "end",
+  compact = false,
 }: {
   notebookId: string;
   trigger?: ReactNode;
   align?: "start" | "end";
+  /** A smaller trigger, for section headers. */
+  compact?: boolean;
 }) {
   const importFiles = useImportFiles(notebookId);
   const [linkOpen, setLinkOpen] = useState(false);
@@ -111,7 +123,12 @@ export function AddSourceMenu({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           {trigger ?? (
-            <Button variant="ghost" size="icon-sm" aria-label="Add a source">
+            <Button
+              variant="ghost"
+              size={compact ? "icon-xs" : "icon-sm"}
+              aria-label="Add a source"
+              className={compact ? "text-muted-foreground" : undefined}
+            >
               <Plus />
             </Button>
           )}
@@ -121,7 +138,9 @@ export function AddSourceMenu({
             <FileUp />
             <div className="grid">
               <span>Import files</span>
-              <span className="text-xs text-muted-foreground">PDF, EPUB, text, video, audio</span>
+              <span className="text-xs text-muted-foreground">
+                PDF, EPUB, Word, images, video, audio
+              </span>
             </div>
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setLinkOpen(true)}>

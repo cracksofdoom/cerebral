@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::error::{AppError, AppResult};
-use crate::util::new_id;
+use crate::util::{check_icon, new_id};
 
 /// Upper bound for a page document, to keep a runaway paste from bloating the database.
 const MAX_CONTENT_BYTES: usize = 8 * 1024 * 1024;
@@ -136,10 +136,14 @@ pub fn update(conn: &Connection, id: &str, patch: PagePatch, now: i64) -> AppRes
         serde_json::from_str::<serde_json::Value>(content)
             .map_err(|_| AppError::invalid("Page content must be valid JSON"))?;
     }
+    if let Some(icon) = patch.icon.as_deref().filter(|icon| !icon.is_empty()) {
+        check_icon(icon)?;
+    }
     let changed = conn.execute(
+        // An empty icon clears it.
         "UPDATE pages SET
             title = COALESCE(?2, title),
-            icon = COALESCE(?3, icon),
+            icon = CASE WHEN ?3 IS NULL THEN icon ELSE NULLIF(?3, '') END,
             content = COALESCE(?4, content),
             updated_at = ?5
          WHERE id = ?1 AND deleted_at IS NULL",

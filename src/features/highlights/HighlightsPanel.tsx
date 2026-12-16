@@ -253,6 +253,21 @@ interface HighlightsPanelProps {
   className?: string;
 }
 
+/** What people can do with this kind of source, for the empty panel. */
+function emptyHint(kind: Source["kind"]): string {
+  switch (kind) {
+    case "video":
+    case "audio":
+    case "youtube":
+      return "Write a note above to save it at the current moment of the recording.";
+    case "image":
+    case "link":
+      return "Write a note above to keep your thoughts on this source.";
+    default:
+      return "Select a passage to highlight it, add a thought, or turn it into a flashcard.";
+  }
+}
+
 export function HighlightsPanel({
   source,
   highlights,
@@ -267,7 +282,10 @@ export function HighlightsPanel({
 
   return (
     <aside className={cn("flex min-h-0 flex-col bg-background", className)}>
-      <div className="flex h-12 shrink-0 items-center justify-between border-b px-4">
+      <div
+        data-tauri-drag-region
+        className="flex h-12 shrink-0 items-center justify-between border-b px-4 md:h-13"
+      >
         <h2 className="text-sm font-medium">
           Highlights & notes{" "}
           <span className="text-muted-foreground tabular-nums">{highlights.length || ""}</span>
@@ -282,7 +300,7 @@ export function HighlightsPanel({
         <NoteComposer source={source} target={noteTarget} />
         {highlights.length === 0 ? (
           <EmptyState icon={Highlighter} title="Nothing marked yet" className="py-8">
-            Select a passage to highlight it, add a thought, or turn it into a flashcard.
+            {emptyHint(source.kind)}
           </EmptyState>
         ) : (
           <ul className="space-y-3">

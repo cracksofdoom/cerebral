@@ -55,9 +55,35 @@ fn hex(b: u8) -> Option<u8> {
     }
 }
 
+/// Icons are names from the app's icon set, such as `book-open`: lowercase letters, digits
+/// and dashes. Rejecting anything else keeps emoji and markup out of the database.
+pub fn check_icon(icon: &str) -> crate::error::AppResult<()> {
+    let valid = (1..=40).contains(&icon.len())
+        && icon
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
+    if valid {
+        Ok(())
+    } else {
+        Err(crate::error::AppError::invalid(
+            "Choose an icon from the list",
+        ))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn icons_are_names_not_symbols() {
+        assert!(check_icon("book-open").is_ok());
+        assert!(check_icon("flask-conical").is_ok());
+        assert!(check_icon("").is_err());
+        assert!(check_icon("Book").is_err());
+        assert!(check_icon("\u{1F4D8}").is_err());
+        assert!(check_icon("<svg>").is_err());
+    }
 
     #[test]
     fn local_day_respects_offset() {

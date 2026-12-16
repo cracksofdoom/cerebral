@@ -13,6 +13,7 @@ use crate::flashcards::{self, Flashcard, FlashcardInput, FlashcardPatch, Rating,
 use crate::goals::{self, GoalStatus, GoalTarget};
 use crate::highlights::{self, Highlight, HighlightInput, HighlightPatch};
 use crate::library;
+use crate::menu::{AppMenu, MenuUpdate};
 use crate::notebooks::{self, Notebook, NotebookInput, NotebookPatch};
 use crate::pages::{self, Page, PagePatch, PageSummary};
 use crate::sources::{self, DocumentMetadata, ProgressUpdate, Source};
@@ -402,4 +403,13 @@ pub async fn get_study_overview(
         now_ms(),
         utc_offset_minutes,
     )
+}
+
+// ---------------------------------------------------------------- menu bar
+
+/// Enables the menu commands that apply to the current screen and retitles the toggles.
+/// Synchronous so it runs on the main thread, where the menu lives.
+#[tauri::command]
+pub fn update_menu(menu: State<'_, AppMenu>, update: MenuUpdate) -> AppResult<()> {
+    crate::menu::update(&menu, &update)
 }

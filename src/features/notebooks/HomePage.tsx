@@ -3,7 +3,6 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
-import { ThemeMenu } from "@/components/ThemeMenu";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -15,11 +14,12 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { KIND_META } from "@/features/sources/kinds";
 import { useStudyOverview } from "@/features/stats/queries";
-import { useIsMobile } from "@/hooks/use-media-query";
 import type { ContinueItem, DayActivity, Notebook } from "@/lib/api";
+import { dispatchCommand } from "@/lib/app-commands";
 import { formatMinutes, formatPercent, greeting } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { notebookColor } from "./appearance";
+import { NamedIcon } from "./icons";
 import { NotebookDialog } from "./NotebookDialog";
 import { useDeleteNotebook, useNotebooks } from "./queries";
 
@@ -127,8 +127,9 @@ function ContinueCard({ item }: { item: ContinueItem }) {
         <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
         <div className="min-w-0">
           <p className="line-clamp-2 text-sm font-medium leading-snug">{source.title}</p>
-          <p className="mt-1 truncate text-xs text-muted-foreground">
-            {item.notebookIcon} {item.notebookTitle}
+          <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+            <NamedIcon icon={item.notebookIcon} className="size-3 shrink-0" />
+            <span className="truncate">{item.notebookTitle}</span>
           </p>
         </div>
       </div>
@@ -179,10 +180,14 @@ function NotebookCard({ notebook }: { notebook: Notebook }) {
         className="flex h-full min-h-36 flex-col gap-3 rounded-xl border bg-card p-5 transition-colors hover:border-primary/40"
       >
         <span
-          className={cn("flex size-11 items-center justify-center rounded-lg text-2xl", color.tint)}
+          className={cn(
+            "flex size-11 items-center justify-center rounded-lg",
+            color.tint,
+            color.text,
+          )}
           aria-hidden
         >
-          {notebook.icon}
+          <NamedIcon icon={notebook.icon} className="size-5" />
         </span>
         <div className="min-w-0 space-y-1">
           <h3 className="truncate font-semibold tracking-tight">{notebook.title}</h3>
@@ -235,8 +240,6 @@ function NotebookCard({ notebook }: { notebook: Notebook }) {
 
 export function HomePage() {
   const { data: notebooks, isPending } = useNotebooks();
-  const [creating, setCreating] = useState(false);
-  const isMobile = useIsMobile();
   const today = new Date().toLocaleDateString(undefined, {
     weekday: "long",
     month: "long",
@@ -245,15 +248,14 @@ export function HomePage() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-6xl space-y-8 px-6 pt-[calc(2rem+var(--safe-top))] pb-10 md:px-10">
+      <div className="mx-auto max-w-6xl space-y-8 px-6 pt-[calc(2rem+var(--safe-top))] pb-10 md:px-10 md:pt-3">
         <header className="flex items-end justify-between gap-4">
           <div>
             <p className="text-sm text-muted-foreground">{today}</p>
             <h1 className="text-2xl font-semibold tracking-tight">{greeting()}</h1>
           </div>
           <div className="flex items-center gap-1">
-            {isMobile && <ThemeMenu side="top" />}
-            <Button onClick={() => setCreating(true)}>
+            <Button onClick={() => dispatchCommand("new-notebook")}>
               <Plus /> New notebook
             </Button>
           </div>
@@ -265,7 +267,7 @@ export function HomePage() {
             title="Start your first notebook"
             className="rounded-xl border border-dashed py-16"
             action={
-              <Button onClick={() => setCreating(true)}>
+              <Button onClick={() => dispatchCommand("new-notebook")}>
                 <Plus /> New notebook
               </Button>
             }
@@ -290,7 +292,6 @@ export function HomePage() {
           </>
         )}
       </div>
-      <NotebookDialog open={creating} onOpenChange={setCreating} />
     </div>
   );
 }

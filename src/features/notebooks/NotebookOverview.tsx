@@ -27,6 +27,7 @@ import { useIsMobile } from "@/hooks/use-media-query";
 import { formatPercent, formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { notebookColor } from "./appearance";
+import { NamedIcon } from "./icons";
 import { NotebookDialog } from "./NotebookDialog";
 import { useNotebookId } from "./NotebookLayout";
 import { useNotebook } from "./queries";
@@ -185,7 +186,7 @@ export function NotebookOverview() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-4xl space-y-8 px-5 pt-[calc(1.5rem+var(--safe-top))] pb-12 md:px-10 md:pt-10">
+      <div className="mx-auto max-w-4xl space-y-8 px-5 pt-[calc(1.5rem+var(--safe-top))] pb-12 md:px-10 md:pt-4">
         <header className="space-y-4">
           {isMobile && (
             <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground">
@@ -195,12 +196,13 @@ export function NotebookOverview() {
           <div className="flex items-start gap-4">
             <span
               className={cn(
-                "flex size-14 shrink-0 items-center justify-center rounded-xl text-3xl",
+                "flex size-14 shrink-0 items-center justify-center rounded-xl",
                 color.tint,
+                color.text,
               )}
               aria-hidden
             >
-              {notebook.icon}
+              <NamedIcon icon={notebook.icon} className="size-7" />
             </span>
             <div className="min-w-0 flex-1 space-y-1">
               <h1 className="text-2xl font-semibold tracking-tight text-balance">

@@ -5,7 +5,10 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::error::{AppError, AppResult};
-use crate::util::new_id;
+use crate::util::{check_icon, new_id};
+
+/// The icon a notebook gets when none is chosen; see `src/features/notebooks/icons.ts`.
+pub const DEFAULT_ICON: &str = "book-open";
 
 #[derive(Debug, Clone, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -89,6 +92,11 @@ pub fn get(conn: &Connection, id: &str, now: i64) -> AppResult<Notebook> {
 }
 
 pub fn create(conn: &Connection, input: NotebookInput, now: i64) -> AppResult<Notebook> {
+    let icon = input
+        .icon
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| DEFAULT_ICON.into());
+    check_icon(&icon)?;
     let id = new_id();
     conn.execute(
         "INSERT INTO notebooks (id, title, description, icon, color, created_at, updated_at)
@@ -97,10 +105,7 @@ pub fn create(conn: &Connection, input: NotebookInput, now: i64) -> AppResult<No
             id,
             clean_title(&input.title)?,
             input.description.unwrap_or_default().trim(),
-            input
-                .icon
-                .filter(|s| !s.trim().is_empty())
-                .unwrap_or_else(|| "📘".into()),
+            icon,
             input.color.unwrap_or_else(|| "blue".into()),
             now
         ],
@@ -110,6 +115,9 @@ pub fn create(conn: &Connection, input: NotebookInput, now: i64) -> AppResult<No
 
 pub fn update(conn: &Connection, id: &str, patch: NotebookPatch, now: i64) -> AppResult<Notebook> {
     let title = patch.title.as_deref().map(clean_title).transpose()?;
+    if let Some(icon) = &patch.icon {
+        check_icon(icon)?;
+    }
     let changed = conn.execute(
         "UPDATE notebooks SET
             title = COALESCE(?2, title),
@@ -191,7 +199,18 @@ mod tests {
         let mut conn = open_in_memory().unwrap();
         let a = create(&conn, input("  Biology  "), 1).unwrap();
         assert_eq!(a.title, "Biology");
-        assert_eq!(a.icon, "📘");
+        assert_eq!(a.icon, DEFAULT_ICON);
+        assert!(
+            create(
+                &conn,
+                NotebookInput {
+                    icon: Some("\u{1F9E0}".into()),
+                    ..input("Bad")
+                },
+                3
+            )
+            .is_err()
+        );
         let b = create(&conn, input("History"), 2).unwrap();
 
         let all = list(&conn, 10).unwrap();

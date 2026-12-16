@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { NamedIcon } from "@/features/notebooks/icons";
 import type { PageSummary } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useCreatePage, useDeletePage, usePages } from "./queries";
@@ -85,11 +86,11 @@ function PageNode({ page, childrenOf, depth, comfortable }: PageNodeProps) {
           ) : (
             <span className="w-[18px]" />
           )}
-          {page.icon ? (
-            <span className="text-sm leading-none">{page.icon}</span>
-          ) : (
-            <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-          )}
+          <NamedIcon
+            icon={page.icon}
+            fallback={FileText}
+            className="size-4 shrink-0 text-muted-foreground"
+          />
           <span className={cn("truncate", !page.title.trim() && "text-muted-foreground")}>
             {pageTitle(page)}
           </span>

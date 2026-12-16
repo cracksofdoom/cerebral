@@ -3,9 +3,10 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { SourceKind } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { FONT_SIZE, PDF_ZOOM, type ReaderTheme, usePreferences } from "@/stores/preferences";
+import { FONT_SIZE, PDF_ZOOM, type ReaderThemeChoice, usePreferences } from "@/stores/preferences";
 
-const THEMES: { value: ReaderTheme; label: string; swatch: string }[] = [
+const THEMES: { value: ReaderThemeChoice; label: string; swatch: string }[] = [
+  { value: "auto", label: "Auto", swatch: "bg-popover text-popover-foreground" },
   {
     value: "paper",
     label: "Paper",
@@ -67,7 +68,7 @@ function Stepper({
 
 export function ReaderSettings({ kind }: { kind: SourceKind }) {
   const prefs = usePreferences();
-  const isText = kind === "epub" || kind === "text" || kind === "markdown";
+  const isText = kind === "epub" || kind === "text" || kind === "markdown" || kind === "docx";
   const isPdf = kind === "pdf";
   if (!isText && !isPdf) return null;
 
@@ -79,7 +80,7 @@ export function ReaderSettings({ kind }: { kind: SourceKind }) {
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 space-y-4">
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-4 gap-1.5">
           {THEMES.map((theme) => (
             <button
               key={theme.value}

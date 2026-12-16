@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { FullScreenSpinner } from "@/components/Spinner";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { NamedIcon } from "@/features/notebooks/icons";
 import { useNotebook } from "@/features/notebooks/queries";
 import type { Rating, ReviewItem } from "@/lib/api";
 import { formatInterval } from "@/lib/format";
@@ -22,9 +23,10 @@ const RATINGS: { rating: Rating; label: string; key: string; className: string }
 function NotebookName({ id }: { id: string }) {
   const { data } = useNotebook(id);
   return data ? (
-    <>
-      {data.icon} {data.title}
-    </>
+    <span className="inline-flex items-center gap-1.5">
+      <NamedIcon icon={data.icon} className="size-3.5" />
+      {data.title}
+    </span>
   ) : null;
 }
 
@@ -111,7 +113,7 @@ export function ReviewPage() {
   return (
     <div className="flex h-full flex-col overflow-y-auto">
       <header
-        className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 pt-4 md:pt-8"
+        className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 pt-4 md:pt-2"
         style={{ marginTop: "var(--safe-top)" }}
       >
         <Button asChild variant="ghost" size="icon-sm" aria-label="Back">

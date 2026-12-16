@@ -40,7 +40,7 @@ export function CardsPage() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-3xl space-y-6 px-5 pt-[calc(1.5rem+var(--safe-top))] pb-12 md:px-10 md:pt-10">
+      <div className="mx-auto max-w-3xl space-y-6 px-5 pt-[calc(1.5rem+var(--safe-top))] pb-12 md:px-10 md:pt-4">
         {isMobile && (
           <Link
             to={`/notebooks/${notebookId}`}

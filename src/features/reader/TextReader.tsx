@@ -13,11 +13,11 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { EmptyState } from "@/components/EmptyState";
 import { FullScreenSpinner } from "@/components/Spinner";
-import { useSourceText } from "@/features/sources/queries";
 import { errorMessage, parseLocation } from "@/lib/api";
 import { clearAllScopes, highlightAt, paintScope } from "@/lib/highlight-painter";
 import { describeSelection, findQuoteRange } from "@/lib/text-anchor";
 import { usePreferences } from "@/stores/preferences";
+import { type ReaderDocument, useReaderDocument } from "./document";
 import { clearDocumentSelection, type ReaderProps } from "./types";
 import { useDomSelection } from "./use-dom-selection";
 
@@ -45,6 +45,20 @@ function Plain({ text }: { text: string }) {
   );
 }
 
+function Content({ document }: { document: ReaderDocument }) {
+  switch (document.format) {
+    case "markdown":
+      return <Markdown remarkPlugins={[remarkGfm]}>{document.text}</Markdown>;
+    case "plain":
+      return <Plain text={document.text} />;
+    case "html":
+      // Sanitised with DOMPurify in useReaderDocument.
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: converted Word document, sanitised
+      return <div dangerouslySetInnerHTML={{ __html: document.html }} />;
+  }
+}
+
+/** Reads plain text, Markdown and Word documents. */
 export function TextReader({
   source,
   highlights,
@@ -53,7 +67,7 @@ export function TextReader({
   onHighlightClick,
   ref,
 }: ReaderProps) {
-  const { data: text, isPending, error } = useSourceText(source);
+  const { data: text, isPending, error } = useReaderDocument(source);
   const fontSize = usePreferences((s) => s.fontSize);
   const lineHeight = usePreferences((s) => s.lineHeight);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -158,11 +172,7 @@ export function TextReader({
         style={style}
         className="prose-reader mx-auto max-w-[68ch] px-6 pt-10 pb-[40vh] md:px-8 md:pt-16"
       >
-        {source.kind === "markdown" ? (
-          <Markdown remarkPlugins={[remarkGfm]}>{text}</Markdown>
-        ) : (
-          <Plain text={text} />
-        )}
+        <Content document={text} />
       </article>
     </div>
   );

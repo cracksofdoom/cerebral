@@ -9,7 +9,7 @@ CREATE TABLE notebooks (
     id          TEXT PRIMARY KEY NOT NULL,
     title       TEXT NOT NULL,
     description TEXT NOT NULL DEFAULT '',
-    icon        TEXT NOT NULL DEFAULT '📘',
+    icon        TEXT NOT NULL DEFAULT 'book-open',
     color       TEXT NOT NULL DEFAULT 'blue',
     created_at  INTEGER NOT NULL,
     updated_at  INTEGER NOT NULL,

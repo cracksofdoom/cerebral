@@ -2,14 +2,14 @@ import "@blocknote/shadcn/style.css";
 import type { PartialBlock } from "@blocknote/core";
 import { useCreateBlockNote } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/shadcn";
-import { ChevronLeft, FileQuestion, SmilePlus } from "lucide-react";
+import { ChevronLeft, FileQuestion, Shapes } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { EmptyState } from "@/components/EmptyState";
 import { FullScreenSpinner } from "@/components/Spinner";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { NOTEBOOK_ICONS } from "@/features/notebooks/appearance";
+import { IconPicker, iconLabel, NamedIcon } from "@/features/notebooks/icons";
 import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
 import { useIsMobile } from "@/hooks/use-media-query";
 import { useResolvedTheme } from "@/hooks/use-theme";
@@ -74,41 +74,45 @@ function PageEditor({ page }: { page: Page }) {
           </span>
         </div>
       )}
-      <div className="mx-auto max-w-3xl px-2 pt-10 pb-[40vh] md:px-6 md:pt-16">
+      <div className="mx-auto max-w-3xl px-2 pt-10 pb-[40vh] md:px-6 md:pt-6">
         <div className="space-y-3 px-[46px] md:px-[54px]">
           <Popover>
             <PopoverTrigger asChild>
               {icon ? (
                 <button
                   type="button"
-                  aria-label="Change icon"
-                  className="rounded-lg p-1 text-5xl hover:bg-muted"
+                  aria-label={`Change icon (${iconLabel(icon)})`}
+                  className="-ml-1 flex size-14 items-center justify-center rounded-xl bg-muted/60 text-foreground/80 transition-colors hover:bg-muted"
                 >
-                  {icon}
+                  <NamedIcon icon={icon} className="size-8" strokeWidth={1.75} />
                 </button>
               ) : (
                 <Button variant="ghost" size="sm" className="-ml-2 text-muted-foreground">
-                  <SmilePlus /> Add icon
+                  <Shapes /> Add icon
                 </Button>
               )}
             </PopoverTrigger>
-            <PopoverContent align="start" className="w-auto">
-              <div className="grid grid-cols-8 gap-1">
-                {NOTEBOOK_ICONS.map((emoji) => (
-                  <button
-                    key={emoji}
-                    type="button"
-                    aria-label={`Icon ${emoji}`}
-                    className="flex size-8 items-center justify-center rounded-md text-lg hover:bg-muted"
-                    onClick={() => {
-                      setIcon(emoji);
-                      persist({ icon: emoji });
-                    }}
-                  >
-                    {emoji}
-                  </button>
-                ))}
-              </div>
+            <PopoverContent align="start" className="w-auto space-y-2">
+              <IconPicker
+                value={icon}
+                onChange={(name) => {
+                  setIcon(name);
+                  persist({ icon: name });
+                }}
+              />
+              {icon && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-full text-muted-foreground"
+                  onClick={() => {
+                    setIcon(null);
+                    persist({ icon: "" });
+                  }}
+                >
+                  Remove icon
+                </Button>
+              )}
             </PopoverContent>
           </Popover>
           <textarea
@@ -141,6 +145,7 @@ function PageEditor({ page }: { page: Page }) {
             editor={editor}
             theme={theme}
             onChange={saveContent}
+            emojiPicker={false}
             className="cerebral-editor"
           />
         </div>

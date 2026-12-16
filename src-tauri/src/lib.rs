@@ -8,6 +8,7 @@ mod flashcards;
 mod goals;
 mod highlights;
 mod library;
+mod menu;
 mod notebooks;
 mod pages;
 mod sources;
@@ -65,6 +66,7 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             list_goal_statuses,
             log_reading_session,
             get_study_overview,
+            update_menu,
         ])
         // Every 64-bit integer crossing IPC is a millisecond timestamp, byte size or day
         // count: all far below 2^53, so a JS number represents them exactly.
@@ -138,6 +140,11 @@ pub fn run() {
             let conn = db::open(&data_dir.join("cerebral.db"))?;
             log::info!("data directory: {}", data_dir.display());
             app.manage(AppState::new(conn, data_dir.join("library")));
+
+            #[cfg(target_os = "macos")]
+            app.manage(menu::AppMenu::install(app.handle())?);
+            #[cfg(not(target_os = "macos"))]
+            app.manage(menu::AppMenu::default());
             Ok(())
         })
         .run(tauri::generate_context!())

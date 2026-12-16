@@ -1,16 +1,17 @@
 import { useEffect } from "react";
-import { usePreferences } from "@/stores/preferences";
+import { type ReaderTheme, usePreferences } from "@/stores/preferences";
 import { useMediaQuery } from "./use-media-query";
 
-/** The theme actually in effect, resolving "system" against the OS setting. */
+/**
+ * The system's light or dark appearance. Cerebral has no appearance setting of its own
+ * (Apple's HIG, Dark Mode: "Avoid offering an app-specific appearance setting"); the reader's
+ * paper, sepia and night themes style only the reading surface.
+ */
 export function useResolvedTheme(): "light" | "dark" {
-  const theme = usePreferences((s) => s.theme);
-  const prefersDark = useMediaQuery("(prefers-color-scheme: dark)");
-  if (theme === "system") return prefersDark ? "dark" : "light";
-  return theme;
+  return useMediaQuery("(prefers-color-scheme: dark)") ? "dark" : "light";
 }
 
-/** Applies the resolved theme to the document root. Mount once, near the top. */
+/** Applies the system appearance to the document root. Mount once, near the top. */
 export function useApplyTheme() {
   const resolved = useResolvedTheme();
   useEffect(() => {
@@ -18,4 +19,12 @@ export function useApplyTheme() {
     root.classList.toggle("dark", resolved === "dark");
     root.style.colorScheme = resolved;
   }, [resolved]);
+}
+
+/** The reading surface in use: the chosen theme, or the one matching the system for "auto". */
+export function useReaderTheme(): ReaderTheme {
+  const choice = usePreferences((s) => s.readerTheme);
+  const system = useResolvedTheme();
+  if (choice !== "auto") return choice;
+  return system === "dark" ? "night" : "paper";
 }

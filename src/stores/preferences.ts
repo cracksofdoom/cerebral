@@ -1,19 +1,25 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-export type ThemePreference = "system" | "light" | "dark";
 export type ReaderTheme = "paper" | "sepia" | "night";
+/** "auto" reads on paper in light appearance and at night in dark appearance. */
+export type ReaderThemeChoice = "auto" | ReaderTheme;
+
+export const FONT_SIZE = { min: 14, max: 30, step: 1, initial: 19 } as const;
+export const PDF_ZOOM = { min: 0.5, max: 3, step: 0.1, initial: 1 } as const;
 
 interface Preferences {
-  theme: ThemePreference;
-  readerTheme: ReaderTheme;
-  /** Reading text size in px, for text, Markdown and EPUB. */
+  /** The reading surface. The app itself follows the system's light or dark appearance. */
+  readerTheme: ReaderThemeChoice;
+  /** Reading text size in px, for text, Markdown, Word and EPUB. */
   fontSize: number;
   lineHeight: number;
   /** PDF zoom relative to fit-width. */
   pdfZoom: number;
   /** Whether the notes & highlights panel is open beside the reader (desktop). */
   readerPanelOpen: boolean;
+  /** Whether the sidebar is shown (desktop). */
+  sidebarOpen: boolean;
   set: (patch: Partial<Omit<Preferences, "set">>) => void;
 }
 
@@ -21,17 +27,22 @@ interface Preferences {
 export const usePreferences = create<Preferences>()(
   persist(
     (set) => ({
-      theme: "system",
-      readerTheme: "paper",
-      fontSize: 19,
+      readerTheme: "auto",
+      fontSize: FONT_SIZE.initial,
       lineHeight: 1.7,
-      pdfZoom: 1,
+      pdfZoom: PDF_ZOOM.initial,
       readerPanelOpen: true,
+      sidebarOpen: true,
       set: (patch) => set(patch),
     }),
-    { name: "cerebral.preferences", version: 1 },
+    {
+      name: "cerebral.preferences",
+      version: 2,
+      // v1 had an app-level light/dark setting; the app now follows the system.
+      migrate: (persisted) => {
+        const { theme: _theme, ...rest } = (persisted ?? {}) as Record<string, unknown>;
+        return rest as Partial<Preferences>;
+      },
+    },
   ),
 );
-
-export const FONT_SIZE = { min: 14, max: 30, step: 1 } as const;
-export const PDF_ZOOM = { min: 0.5, max: 3, step: 0.1 } as const;

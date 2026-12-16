@@ -14,7 +14,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { Notebook } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { NOTEBOOK_COLORS, NOTEBOOK_ICONS, type NotebookColor } from "./appearance";
+import { NOTEBOOK_COLORS, type NotebookColor } from "./appearance";
+import { DEFAULT_NOTEBOOK_ICON, IconPicker } from "./icons";
 import { useCreateNotebook, useUpdateNotebook } from "./queries";
 
 interface NotebookDialogProps {
@@ -30,14 +31,14 @@ export function NotebookDialog({ open, onOpenChange, notebook }: NotebookDialogP
   const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [icon, setIcon] = useState("📘");
+  const [icon, setIcon] = useState<string>(DEFAULT_NOTEBOOK_ICON);
   const [color, setColor] = useState<NotebookColor>("blue");
 
   useEffect(() => {
     if (!open) return;
     setTitle(notebook?.title ?? "");
     setDescription(notebook?.description ?? "");
-    setIcon(notebook?.icon ?? "📘");
+    setIcon(notebook?.icon ?? DEFAULT_NOTEBOOK_ICON);
     setColor((notebook?.color as NotebookColor) ?? "blue");
   }, [open, notebook]);
 
@@ -97,23 +98,7 @@ export function NotebookDialog({ open, onOpenChange, notebook }: NotebookDialogP
 
           <fieldset className="grid gap-2">
             <legend className="mb-2 text-sm font-medium">Icon</legend>
-            <div className="grid grid-cols-8 gap-1 sm:grid-cols-12">
-              {NOTEBOOK_ICONS.map((emoji) => (
-                <button
-                  key={emoji}
-                  type="button"
-                  aria-label={`Icon ${emoji}`}
-                  aria-pressed={icon === emoji}
-                  onClick={() => setIcon(emoji)}
-                  className={cn(
-                    "flex aspect-square items-center justify-center rounded-md text-lg transition-colors hover:bg-muted",
-                    icon === emoji && "bg-accent ring-2 ring-primary",
-                  )}
-                >
-                  {emoji}
-                </button>
-              ))}
-            </div>
+            <IconPicker value={icon} onChange={setIcon} className="sm:grid-cols-12" />
           </fieldset>
 
           <fieldset className="grid gap-2">

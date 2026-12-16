@@ -13,10 +13,11 @@ import { GoalBadge } from "@/features/goals/GoalBadge";
 import { useGoalStatuses } from "@/features/goals/queries";
 import { HighlightsPanel, type NoteTarget } from "@/features/highlights/HighlightsPanel";
 import { useCreateHighlight, useHighlights } from "@/features/highlights/queries";
-import { KIND_META } from "@/features/sources/kinds";
+import { isReadable, KIND_META } from "@/features/sources/kinds";
 import { useApplyMetadata, useOpenSource } from "@/features/sources/queries";
 import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
 import { useIsMobile } from "@/hooks/use-media-query";
+import { useReaderTheme } from "@/hooks/use-theme";
 import {
   commands,
   type DocumentMetadata,
@@ -25,12 +26,14 @@ import {
   queryKeys,
   type Source,
 } from "@/lib/api";
+import { useCommand } from "@/lib/app-commands";
 import { formatPercent } from "@/lib/format";
 import { isMobilePlatform, isTauri } from "@/lib/platform";
 import { cn } from "@/lib/utils";
-import { usePreferences } from "@/stores/preferences";
+import { FONT_SIZE, PDF_ZOOM, usePreferences } from "@/stores/preferences";
 import { useUi } from "@/stores/ui";
 import { EpubReader } from "./EpubReader";
+import { ImageReader } from "./ImageReader";
 import { MediaReader } from "./MediaReader";
 import { PdfReader } from "./PdfReader";
 import { ReaderSettings } from "./ReaderSettings";
@@ -47,7 +50,10 @@ function readerFor(source: Source): (props: ReaderProps) => React.ReactNode {
       return EpubReader;
     case "text":
     case "markdown":
+    case "docx":
       return TextReader;
+    case "image":
+      return ImageReader;
     default:
       return MediaReader;
   }
@@ -83,6 +89,27 @@ function SessionClock({
   );
 }
 
+/** Kinds whose text size the reader settings control. */
+function textSizeOf(kind: Source["kind"]): "font" | "zoom" | null {
+  if (kind === "pdf") return "zoom";
+  if (kind === "epub" || kind === "text" || kind === "markdown" || kind === "docx") return "font";
+  return null;
+}
+
+/** Make Text Bigger (+1), Smaller (-1) or Actual Size (0), as in the View menu. */
+function resizeText(kind: "font" | "zoom", direction: -1 | 0 | 1) {
+  const { fontSize, pdfZoom, set } = usePreferences.getState();
+  const range = kind === "font" ? FONT_SIZE : PDF_ZOOM;
+  const current = kind === "font" ? fontSize : pdfZoom;
+  const next =
+    direction === 0
+      ? range.initial
+      : Math.round(
+          Math.min(range.max, Math.max(range.min, current + direction * range.step)) * 100,
+        ) / 100;
+  set(kind === "font" ? { fontSize: next } : { pdfZoom: next });
+}
+
 function setFullscreen(on: boolean) {
   if (isTauri && !isMobilePlatform)
     getCurrentWindow()
@@ -95,7 +122,7 @@ function ReaderScreen({ source }: { source: Source }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
-  const readerTheme = usePreferences((s) => s.readerTheme);
+  const readerTheme = useReaderTheme();
   const panelPreference = usePreferences((s) => s.readerPanelOpen);
   const setPreferences = usePreferences((s) => s.set);
   const focusMode = useUi((s) => s.focusMode);
@@ -181,6 +208,13 @@ function ReaderScreen({ source }: { source: Source }) {
     [setFocusMode],
   );
 
+  useCommand("toggle-focus", () => toggleFocus(!useUi.getState().focusMode));
+  useCommand("toggle-notes", () => setPanelOpen(!panelOpen), !focusMode);
+  const textSize = textSizeOf(source.kind);
+  useCommand("text-bigger", () => textSize && resizeText(textSize, 1), textSize !== null);
+  useCommand("text-smaller", () => textSize && resizeText(textSize, -1), textSize !== null);
+  useCommand("text-reset", () => textSize && resizeText(textSize, 0), textSize !== null);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (isTyping(event.target) || event.metaKey || event.ctrlKey || event.altKey) return;
@@ -253,7 +287,11 @@ function ReaderScreen({ source }: { source: Source }) {
             className="shrink-0 border-b border-border/60"
             style={{ paddingTop: "var(--safe-top)" }}
           >
-            <div className="flex h-12 items-center gap-1 px-2 md:gap-2 md:px-3">
+            {/* The window's title bar: drag it to move the window. */}
+            <div
+              data-tauri-drag-region
+              className="flex h-12 items-center gap-1 pr-2 pl-[calc(var(--chrome-inset,0px)+0.5rem)] md:h-13 md:gap-2 md:pr-3 md:pl-[calc(var(--chrome-inset,0px)+0.75rem)]"
+            >
               {isMobile && (
                 <Button
                   variant="ghost"
@@ -265,8 +303,10 @@ function ReaderScreen({ source }: { source: Source }) {
                 </Button>
               )}
               <KindIcon className="hidden size-4 shrink-0 text-reader-muted md:block" aria-hidden />
-              <div className="flex min-w-0 flex-1 items-center gap-2">
-                <h1 className="truncate text-sm font-medium">{source.title}</h1>
+              <div data-tauri-drag-region className="flex min-w-0 flex-1 items-center gap-2">
+                <h1 data-tauri-drag-region className="truncate text-sm font-medium">
+                  {source.title}
+                </h1>
                 {goal ? (
                   <GoalBadge
                     status={goal}
@@ -274,7 +314,7 @@ function ReaderScreen({ source }: { source: Source }) {
                     className="hidden shrink-0 sm:inline-flex"
                   />
                 ) : (
-                  source.kind !== "link" && (
+                  isReadable(source.kind) && (
                     <span className="shrink-0 text-xs text-reader-muted tabular-nums">
                       {formatPercent(shownProgress)}
                     </span>
@@ -351,7 +391,7 @@ function ReaderScreen({ source }: { source: Source }) {
           </div>
         )}
 
-        {source.kind !== "link" && source.kind !== "youtube" && (
+        {isReadable(source.kind) && source.kind !== "youtube" && (
           <div className="h-0.5 shrink-0 bg-border/50" aria-hidden>
             <div
               className="h-full bg-primary/60 transition-[width]"

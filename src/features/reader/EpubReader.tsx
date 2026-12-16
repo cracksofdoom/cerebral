@@ -4,6 +4,7 @@ import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { EmptyState } from "@/components/EmptyState";
 import { FullScreenSpinner } from "@/components/Spinner";
 import { HIGHLIGHT_FILL } from "@/features/highlights/colors";
+import { useReaderTheme } from "@/hooks/use-theme";
 import { errorMessage, parseLocation } from "@/lib/api";
 import { fileUrl } from "@/lib/platform";
 import { type ReaderTheme, usePreferences } from "@/stores/preferences";
@@ -41,7 +42,7 @@ export function EpubReader({
   const [error, setError] = useState<string | null>(null);
   const fontSize = usePreferences((s) => s.fontSize);
   const lineHeight = usePreferences((s) => s.lineHeight);
-  const readerTheme = usePreferences((s) => s.readerTheme);
+  const readerTheme = useReaderTheme();
   const callbacks = useRef({ onProgress, onSelection, onHighlightClick, onActivity, onMetadata });
   callbacks.current = { onProgress, onSelection, onHighlightClick, onActivity, onMetadata };
   const appearance = useRef({ fontSize, lineHeight, readerTheme });

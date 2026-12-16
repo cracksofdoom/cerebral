@@ -1,10 +1,12 @@
 import {
   BookOpen,
+  FilePen,
   FileText,
   FileType,
   FileVideo,
   Globe,
   Headphones,
+  Image as ImageIcon,
   type LucideIcon,
   SquarePlay,
 } from "lucide-react";
@@ -16,6 +18,8 @@ export const KIND_META: Record<SourceKind, { label: string; icon: LucideIcon }> 
   epub: { label: "Book", icon: BookOpen },
   text: { label: "Text", icon: FileType },
   markdown: { label: "Markdown", icon: FileType },
+  docx: { label: "Word document", icon: FilePen },
+  image: { label: "Image", icon: ImageIcon },
   video: { label: "Video", icon: FileVideo },
   audio: { label: "Audio", icon: Headphones },
   youtube: { label: "YouTube", icon: SquarePlay },
@@ -24,7 +28,7 @@ export const KIND_META: Record<SourceKind, { label: string; icon: LucideIcon }> 
 
 /** Kinds whose progress is meaningful to read through. */
 export function isReadable(kind: SourceKind): boolean {
-  return kind !== "link";
+  return kind !== "link" && kind !== "image";
 }
 
 /** A short descriptive line: author, pages or size. */

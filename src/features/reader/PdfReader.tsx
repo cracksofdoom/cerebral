@@ -1,3 +1,4 @@
+import { useReaderTheme } from "@/hooks/use-theme";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
 import { FileText } from "lucide-react";
@@ -55,7 +56,7 @@ export function PdfReader({
   ref,
 }: ReaderProps) {
   const zoom = usePreferences((s) => s.pdfZoom);
-  const readerTheme = usePreferences((s) => s.readerTheme);
+  const readerTheme = useReaderTheme();
   const isMobile = useIsMobile();
   const scrollRef = useRef<HTMLDivElement>(null);
   const slots = useRef(new Map<number, HTMLDivElement>());

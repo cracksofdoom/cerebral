@@ -33,13 +33,18 @@ pub fn store(
     let mut head = Vec::with_capacity(HEAD_LEN as usize);
     reader.by_ref().take(HEAD_LEN).read_to_end(&mut head)?;
     let ext = extension(original_name);
+    if let Some(reason) = known_unsupported(ext.as_deref(), &head) {
+        return Err(AppError::unsupported(format!(
+            "“{original_name}”: {reason}"
+        )));
+    }
     let kind = detect_kind(ext.as_deref(), &head).ok_or_else(|| {
         AppError::unsupported(format!(
-            "“{original_name}” isn't a supported type. Import PDF, EPUB, text, Markdown, video or audio files."
+            "“{original_name}” isn't a supported type. Import PDF, EPUB, Word, text, Markdown, image, video or audio files."
         ))
     })?;
 
-    let file_name = format!("{id}.{}", file_extension(kind, ext.as_deref()));
+    let file_name = format!("{id}.{}", file_extension(kind, ext.as_deref(), &head));
     let final_path = library_dir.join(&file_name);
     let tmp_path = library_dir.join(format!("{file_name}.part"));
 
@@ -120,6 +125,8 @@ fn kind_for_extension(ext: &str) -> Option<SourceKind> {
         "epub" => SourceKind::Epub,
         "md" | "markdown" | "mdown" | "mkd" => SourceKind::Markdown,
         "txt" | "text" => SourceKind::Text,
+        "docx" => SourceKind::Docx,
+        "png" | "jpg" | "jpeg" | "gif" | "webp" | "avif" | "bmp" | "svg" => SourceKind::Image,
         "mp4" | "m4v" | "mov" | "webm" | "mkv" | "ogv" => SourceKind::Video,
         "mp3" | "m4a" | "aac" | "wav" | "ogg" | "oga" | "opus" | "flac" => SourceKind::Audio,
         _ => return None,
@@ -135,10 +142,77 @@ pub fn detect_kind(ext: Option<&str>, head: &[u8]) -> Option<SourceKind> {
     if is_epub(head) {
         return Some(SourceKind::Epub);
     }
+    if image_format(head).is_some() {
+        return Some(SourceKind::Image);
+    }
+    if is_docx(head) {
+        return Some(SourceKind::Docx);
+    }
     if let Some(kind) = ext.and_then(kind_for_extension) {
         return Some(kind);
     }
+    if is_svg(head) {
+        return Some(SourceKind::Image);
+    }
     sniff_media(head).or_else(|| looks_like_text(head).then_some(SourceKind::Text))
+}
+
+/// Files people are likely to try that Cerebral can't display, with what to do instead.
+fn known_unsupported(ext: Option<&str>, head: &[u8]) -> Option<&'static str> {
+    if is_heif(head) || matches!(ext, Some("heic" | "heif")) {
+        return Some(
+            "HEIC photos can't be shown yet. Export the photo as JPEG or PNG and import that.",
+        );
+    }
+    if head.starts_with(&[0xD0, 0xCF, 0x11, 0xE0]) || ext == Some("doc") {
+        return Some(
+            "older .doc files can't be opened. Save the document as .docx and import that.",
+        );
+    }
+    None
+}
+
+/// The file extension for a recognised raster image signature.
+fn image_format(head: &[u8]) -> Option<&'static str> {
+    if head.starts_with(b"\x89PNG\r\n\x1a\n") {
+        Some("png")
+    } else if head.starts_with(&[0xFF, 0xD8, 0xFF]) {
+        Some("jpg")
+    } else if head.starts_with(b"GIF87a") || head.starts_with(b"GIF89a") {
+        Some("gif")
+    } else if head.starts_with(b"RIFF") && head.get(8..12) == Some(b"WEBP") {
+        Some("webp")
+    } else if head.get(4..8) == Some(b"ftyp") && matches!(head.get(8..12), Some(b"avif" | b"avis"))
+    {
+        Some("avif")
+    } else {
+        None
+    }
+}
+
+/// HEIC/HEIF photos (the iPhone default) share the ISO media container with MP4 video.
+fn is_heif(head: &[u8]) -> bool {
+    head.get(4..8) == Some(b"ftyp")
+        && matches!(
+            head.get(8..12),
+            Some(b"heic" | b"heix" | b"hevc" | b"heim" | b"heis" | b"mif1" | b"msf1")
+        )
+}
+
+/// A Word document: a zip whose first entry is the package manifest and that holds `word/`.
+fn is_docx(head: &[u8]) -> bool {
+    const MANIFEST: &[u8] = b"[Content_Types].xml";
+    head.starts_with(b"PK\x03\x04")
+        && head.get(30..30 + MANIFEST.len()) == Some(MANIFEST)
+        && head.windows(5).any(|w| w == b"word/")
+}
+
+fn is_svg(head: &[u8]) -> bool {
+    let Ok(text) = std::str::from_utf8(&head[..head.len().min(1024)]) else {
+        return false;
+    };
+    let text = text.trim_start_matches('\u{feff}').trim_start();
+    text.starts_with("<svg") || (text.starts_with("<?xml") && text.contains("<svg"))
 }
 
 fn is_epub(head: &[u8]) -> bool {
@@ -181,16 +255,22 @@ fn looks_like_text(head: &[u8]) -> bool {
     }
 }
 
-fn file_extension(kind: SourceKind, ext: Option<&str>) -> String {
+fn file_extension(kind: SourceKind, ext: Option<&str>, head: &[u8]) -> String {
     if let Some(ext) = ext
         && kind_for_extension(ext) == Some(kind)
     {
-        return ext.to_owned();
+        return if ext == "jpeg" {
+            "jpg".to_owned()
+        } else {
+            ext.to_owned()
+        };
     }
     match kind {
         SourceKind::Pdf => "pdf",
         SourceKind::Epub => "epub",
         SourceKind::Markdown => "md",
+        SourceKind::Docx => "docx",
+        SourceKind::Image => image_format(head).unwrap_or("svg"),
         SourceKind::Video => "mp4",
         SourceKind::Audio => "mp3",
         _ => "txt",
@@ -258,6 +338,71 @@ mod tests {
         );
         assert_eq!(title_from_name("Deep_Work.pdf"), "Deep Work");
         assert_eq!(title_from_name("notes"), "notes");
+    }
+
+    #[test]
+    fn detects_images_and_word_documents() {
+        assert_eq!(
+            detect_kind(None, b"\x89PNG\r\n\x1a\n...."),
+            Some(SourceKind::Image)
+        );
+        assert_eq!(
+            detect_kind(Some("bin"), &[0xFF, 0xD8, 0xFF, 0xE0]),
+            Some(SourceKind::Image)
+        );
+        assert_eq!(
+            detect_kind(None, b"RIFF\0\0\0\0WEBPVP8 "),
+            Some(SourceKind::Image)
+        );
+        assert_eq!(
+            detect_kind(None, b"\0\0\0\x1cftypavif...."),
+            Some(SourceKind::Image)
+        );
+        // WAV shares the RIFF container with WebP.
+        assert_eq!(
+            detect_kind(None, b"RIFF\0\0\0\0WAVEfmt "),
+            Some(SourceKind::Audio)
+        );
+        assert_eq!(
+            detect_kind(
+                None,
+                b"<?xml version=\"1.0\"?>\n<svg xmlns=\"http://www.w3.org/2000/svg\"/>"
+            ),
+            Some(SourceKind::Image)
+        );
+        assert_eq!(detect_kind(Some("svg"), b"<svg/>"), Some(SourceKind::Image));
+
+        let mut docx = b"PK\x03\x04".to_vec();
+        docx.resize(30, 0);
+        docx.extend_from_slice(b"[Content_Types].xml ... PK word/document.xml");
+        assert_eq!(detect_kind(None, &docx), Some(SourceKind::Docx));
+        assert_eq!(
+            detect_kind(Some("docx"), b"PK\x03\x04"),
+            Some(SourceKind::Docx)
+        );
+    }
+
+    #[test]
+    fn explains_heic_and_legacy_word_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut heic: &[u8] = b"\0\0\0\x18ftypheic....";
+        let err = store(&mut heic, "IMG_0001.HEIC", dir.path(), "a").unwrap_err();
+        assert!(err.message.contains("JPEG"), "{}", err.message);
+
+        let mut doc: &[u8] = &[0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1];
+        let err = store(&mut doc, "Essay.doc", dir.path(), "b").unwrap_err();
+        assert!(err.message.contains(".docx"), "{}", err.message);
+    }
+
+    #[test]
+    fn names_images_by_their_format() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut png: &[u8] = b"\x89PNG\r\n\x1a\nrest";
+        let stored = store(&mut png, "content-without-ext", dir.path(), "img").unwrap();
+        assert_eq!(stored.file_name, "img.png");
+        let mut jpeg: &[u8] = &[0xFF, 0xD8, 0xFF, 0xE1, 0x00];
+        let stored = store(&mut jpeg, "Photo.JPEG", dir.path(), "jpg").unwrap();
+        assert_eq!(stored.file_name, "jpg.jpg");
     }
 
     #[test]

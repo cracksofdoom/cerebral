@@ -5,9 +5,10 @@ import { useGoalStatuses } from "@/features/goals/queries";
 import type { Source } from "@/lib/api";
 import { formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { isReadable, KIND_META, sourceSubtitle } from "./kinds";
+import { isReadable, sourceSubtitle } from "./kinds";
 import { useSources } from "./queries";
 import { SourceActions } from "./SourceActions";
+import { SourceGlyph } from "./SourceGlyph";
 
 function ProgressLine({ value }: { value: number }) {
   return (
@@ -45,7 +46,6 @@ export function SourceList({ notebookId, comfortable = false }: SourceListProps)
   return (
     <ul className="space-y-px">
       {sources.map((source) => {
-        const { icon: Icon } = KIND_META[source.kind];
         const goal = goalFor(source);
         const progress = source.progress ?? 0;
         return (
@@ -60,7 +60,7 @@ export function SourceList({ notebookId, comfortable = false }: SourceListProps)
                 )
               }
             >
-              <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+              <SourceGlyph source={source} className="mt-0.5 size-4" />
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="truncate leading-5">{source.title}</div>
                 {comfortable && (
