@@ -6,9 +6,7 @@
       {
         "rule": "side-tab",
         "value": "*",
-        "files": [
-          "src/styles/globals.css"
-        ],
+        "files": ["src/styles/globals.css"],
         "createdAt": "2026-12-16T13:26:19.754Z",
         "reason": "Claude decided: .prose-reader blockquote is the standard typographic rule for quoted passages in rendered Markdown/text sources, in the neutral --border colour; not a card or a coloured accent"
       }

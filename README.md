@@ -62,7 +62,7 @@ Desktop installers come from `pnpm tauri build`.
 
 | Command | What it does |
 | --- | --- |
-| `pnpm dev` | Vite dev server only (no native shell; IPC calls fail) |
+| `pnpm dev` | Vite dev server only. In a browser the app shows a notice instead: it needs the native backend |
 | `pnpm tauri dev` | The full app in development |
 | `pnpm build` | Type-check and build the frontend into `dist/` |
 | `pnpm check` | Lint, type-check and unit tests: run this before committing |
