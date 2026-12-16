@@ -1,0 +1,310 @@
+import {
+  ChevronLeft,
+  FileUp,
+  Highlighter,
+  Layers,
+  Link2,
+  Pencil,
+  Plus,
+  Target,
+} from "lucide-react";
+import { type ReactNode, useState } from "react";
+import { Link } from "react-router";
+import { EmptyState } from "@/components/EmptyState";
+import { Button } from "@/components/ui/button";
+import { GoalBadge } from "@/features/goals/GoalBadge";
+import { useGoalStatuses } from "@/features/goals/queries";
+import { HIGHLIGHT_SWATCH } from "@/features/highlights/colors";
+import { useNotebookHighlights } from "@/features/highlights/queries";
+import { PageTree, useNewPage } from "@/features/pages/PageTree";
+import { usePages } from "@/features/pages/queries";
+import { AddSourceMenu, useImportFiles } from "@/features/sources/AddSourceMenu";
+import { KIND_META } from "@/features/sources/kinds";
+import { LinkDialog } from "@/features/sources/LinkDialog";
+import { useSources } from "@/features/sources/queries";
+import { SourceList } from "@/features/sources/SourceList";
+import { useIsMobile } from "@/hooks/use-media-query";
+import { formatPercent, formatRelative } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { notebookColor } from "./appearance";
+import { NotebookDialog } from "./NotebookDialog";
+import { useNotebookId } from "./NotebookLayout";
+import { useNotebook } from "./queries";
+
+function Section({
+  title,
+  action,
+  children,
+}: {
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="space-y-2">
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function GetStarted({ notebookId }: { notebookId: string }) {
+  const importFiles = useImportFiles(notebookId);
+  const newPage = useNewPage(notebookId);
+  const [linkOpen, setLinkOpen] = useState(false);
+  const options = [
+    {
+      icon: FileUp,
+      title: "Import files",
+      text: "PDFs, EPUB books, text or Markdown notes, lecture videos and audio.",
+      onClick: importFiles,
+    },
+    {
+      icon: Link2,
+      title: "Add a YouTube video or link",
+      text: "Watch inside Cerebral and keep time-stamped notes.",
+      onClick: () => setLinkOpen(true),
+    },
+    {
+      icon: Pencil,
+      title: "Write a note",
+      text: "A blank page for summaries, outlines and questions.",
+      onClick: () => newPage(),
+    },
+  ];
+  return (
+    <div className="grid gap-3 sm:grid-cols-3">
+      {options.map(({ icon: Icon, title, text, onClick }) => (
+        <button
+          key={title}
+          type="button"
+          onClick={onClick}
+          className="flex flex-col gap-2 rounded-xl border border-dashed bg-card p-5 text-left transition-colors hover:border-primary/50"
+        >
+          <Icon className="size-5 text-primary" />
+          <span className="font-medium">{title}</span>
+          <span className="text-sm text-muted-foreground">{text}</span>
+        </button>
+      ))}
+      <LinkDialog notebookId={notebookId} open={linkOpen} onOpenChange={setLinkOpen} />
+    </div>
+  );
+}
+
+function ReadingTargets({ notebookId }: { notebookId: string }) {
+  const { data: goals } = useGoalStatuses(notebookId);
+  const { data: sources } = useSources(notebookId);
+  const rows = (goals ?? [])
+    .map((goal) => ({ goal, source: sources?.find((s) => s.id === goal.sourceId) }))
+    .filter((row) => row.source);
+  if (!rows.length) return null;
+
+  return (
+    <Section title="Reading targets">
+      <ul className="divide-y rounded-xl border bg-card">
+        {rows.map(({ goal, source }) =>
+          source ? (
+            <li key={source.id}>
+              <Link
+                to={`/notebooks/${notebookId}/sources/${source.id}`}
+                className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50"
+              >
+                <Target className="size-4 shrink-0 text-muted-foreground" />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="truncate text-sm font-medium">{source.title}</p>
+                  <GoalBadge status={goal} totalPages={source.totalUnits} />
+                </div>
+                <span className="text-sm text-muted-foreground tabular-nums">
+                  {formatPercent(source.progress)}
+                </span>
+              </Link>
+            </li>
+          ) : null,
+        )}
+      </ul>
+    </Section>
+  );
+}
+
+function RecentHighlights({ notebookId }: { notebookId: string }) {
+  const { data: highlights } = useNotebookHighlights(notebookId);
+  const recent = (highlights ?? []).slice(0, 6);
+  if (!recent.length) return null;
+  return (
+    <Section title="Recent highlights & notes">
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {recent.map((highlight) => {
+          const { icon: Icon } = KIND_META[highlight.sourceKind];
+          return (
+            <li key={highlight.id}>
+              <Link
+                to={`/notebooks/${notebookId}/sources/${highlight.sourceId}?highlight=${highlight.id}`}
+                className="flex h-full flex-col gap-2 rounded-xl border bg-card p-4 hover:border-primary/40"
+              >
+                {highlight.quote && (
+                  <blockquote
+                    className={cn(
+                      "line-clamp-4 border-l-[3px] pl-3 font-serif text-[15px] leading-relaxed",
+                      HIGHLIGHT_SWATCH[highlight.color].border,
+                    )}
+                  >
+                    {highlight.quote}
+                  </blockquote>
+                )}
+                {highlight.note && <p className="line-clamp-3 text-sm">{highlight.note}</p>}
+                <p className="mt-auto flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Icon className="size-3.5" />
+                  <span className="truncate">{highlight.sourceTitle}</span>
+                  <span>· {formatRelative(highlight.createdAt)}</span>
+                </p>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </Section>
+  );
+}
+
+export function NotebookOverview() {
+  const notebookId = useNotebookId();
+  const { data: notebook } = useNotebook(notebookId);
+  const { data: sources } = useSources(notebookId);
+  const { data: pages } = usePages(notebookId);
+  const { data: highlights } = useNotebookHighlights(notebookId);
+  const newPage = useNewPage(notebookId);
+  const isMobile = useIsMobile();
+  const [editing, setEditing] = useState(false);
+  if (!notebook) return null;
+
+  const empty = sources?.length === 0 && pages?.length === 0;
+  const color = notebookColor(notebook.color);
+
+  return (
+    <div className="h-full overflow-y-auto">
+      <div className="mx-auto max-w-4xl space-y-8 px-5 pt-[calc(1.5rem+var(--safe-top))] pb-12 md:px-10 md:pt-10">
+        <header className="space-y-4">
+          {isMobile && (
+            <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground">
+              <ChevronLeft className="size-4" /> Notebooks
+            </Link>
+          )}
+          <div className="flex items-start gap-4">
+            <span
+              className={cn(
+                "flex size-14 shrink-0 items-center justify-center rounded-xl text-3xl",
+                color.tint,
+              )}
+              aria-hidden
+            >
+              {notebook.icon}
+            </span>
+            <div className="min-w-0 flex-1 space-y-1">
+              <h1 className="text-2xl font-semibold tracking-tight text-balance">
+                {notebook.title}
+              </h1>
+              {notebook.description && (
+                <p className="text-muted-foreground">{notebook.description}</p>
+              )}
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Edit notebook"
+              onClick={() => setEditing(true)}
+            >
+              <Pencil />
+            </Button>
+          </div>
+          {!empty && (
+            <div className="flex flex-wrap gap-2">
+              <AddSourceMenu
+                notebookId={notebookId}
+                align="start"
+                trigger={
+                  <Button variant="outline" size="sm">
+                    <Plus /> Add source
+                  </Button>
+                }
+              />
+              <Button variant="outline" size="sm" onClick={() => newPage()}>
+                <Pencil /> New note
+              </Button>
+              <Button asChild size="sm" variant={notebook.dueCards ? "default" : "outline"}>
+                <Link
+                  to={
+                    notebook.dueCards
+                      ? `/review?notebook=${notebookId}`
+                      : `/notebooks/${notebookId}/cards`
+                  }
+                >
+                  <Layers />
+                  {notebook.dueCards ? `Review ${notebook.dueCards} due` : "Flashcards"}
+                </Link>
+              </Button>
+            </div>
+          )}
+        </header>
+
+        {empty ? (
+          <Section title="Add something to study">
+            <GetStarted notebookId={notebookId} />
+          </Section>
+        ) : (
+          <>
+            {isMobile && (
+              <>
+                <Section title="Sources" action={<AddSourceMenu notebookId={notebookId} />}>
+                  {sources?.length ? (
+                    <div className="rounded-xl border bg-card p-1">
+                      <SourceList notebookId={notebookId} comfortable />
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">No sources yet.</p>
+                  )}
+                </Section>
+                <Section
+                  title="Notes"
+                  action={
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label="New note"
+                      onClick={() => newPage()}
+                    >
+                      <Plus />
+                    </Button>
+                  }
+                >
+                  {pages?.length ? (
+                    <div className="rounded-xl border bg-card p-1">
+                      <PageTree notebookId={notebookId} comfortable />
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">No notes yet.</p>
+                  )}
+                </Section>
+              </>
+            )}
+            <ReadingTargets notebookId={notebookId} />
+            <RecentHighlights notebookId={notebookId} />
+            {!isMobile && highlights?.length === 0 && (
+              <EmptyState
+                icon={Highlighter}
+                title="Read, mark, recall"
+                className="rounded-xl border border-dashed py-8"
+              >
+                Open a source from the sidebar. Select text to highlight it, attach a note or turn
+                it into a flashcard; set a reading target from the source’s menu.
+              </EmptyState>
+            )}
+          </>
+        )}
+      </div>
+      <NotebookDialog open={editing} onOpenChange={setEditing} notebook={notebook} />
+    </div>
+  );
+}
