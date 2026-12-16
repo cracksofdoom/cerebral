@@ -1,21 +1,25 @@
 # Cerebral
 
-A personal study app for desktop (macOS, Windows, Linux) and Android. Gather books, PDFs, notes
-and videos on a topic into a notebook. Read them without distractions, and keep what you read
+A personal study app for macOS, Windows and Android (Linux builds from source). Gather books,
+PDFs, documents, images, notes and videos on a topic into a notebook. Read them without distractions, and keep what you read
 with highlights, linked notes, spaced-repetition flashcards and reading targets.
 
 Everything stays on your device. There is no account, no server and no AI. The data model is
 built so that sync can be added later (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#sync-readiness)).
 
+**Download:** [cracksofdoom.github.io/cerebral](https://cracksofdoom.github.io/cerebral/), or
+the files on the [latest release](https://github.com/cracksofdoom/cerebral/releases/latest).
+
 ## What it does
 
 - **Notebooks** hold everything for one subject, book or course: its sources and its note pages.
-- **Sources**: PDF, EPUB, plain text and Markdown, local video and audio files, YouTube links and
-  web links. Imported files are copied into the app's own library, so moving or deleting the
+- **Sources**: PDF, EPUB, Word (`.docx`), plain text and Markdown, images, local video and audio
+  files, YouTube links and web links. Imported files are copied into the app's own library, so moving or deleting the
   original doesn't break anything.
-- **Reader**: continuous PDF with zoom, paginated EPUB, and text or Markdown with adjustable font
-  size and line height. Paper, sepia and night themes. Focus mode (`F`) hides everything except
-  the page. The reader remembers where you stopped.
+- **Reader**: continuous PDF with zoom, paginated EPUB, Word, text and Markdown with adjustable
+  font size and line height, and images you can zoom and pan. Paper, sepia and night themes, or
+  Auto, which follows the system's light or dark setting. Focus mode (`F`) hides everything
+  except the page. The reader remembers where you stopped.
 - **Highlights** in five colours, each with an optional note. From a highlight you can jump back
   to its place, send it to a note page as a quote, or turn it into a flashcard.
 - **Pages**: a block editor for notes, in the style of Notion, with nesting.
@@ -39,39 +43,43 @@ built so that sync can be added later (see [docs/ARCHITECTURE.md](docs/ARCHITECT
 ## Getting started
 
 ```sh
-pnpm install
-pnpm tauri dev            # desktop app with hot reload
+make install              # or: pnpm install
+make dev                  # the desktop app with hot reload (pnpm tauri dev)
 ```
 
 For Android, with a phone connected over USB debugging or an emulator running:
 
 ```sh
-export NDK_HOME="$ANDROID_HOME/ndk/<version>"   # e.g. 29.0.14033849
-pnpm tauri android dev
-pnpm tauri android build --apk --target aarch64  # release APK for 64-bit phones
+make setup-android        # once: the Rust targets for Android
+make dev-android
+make build-android-debug  # an APK you can install on your own phone
 ```
 
-A release APK must be signed before you can install it. See
-[Tauri's Android signing guide](https://v2.tauri.app/distribute/sign/android/). For a quick
-install on your own phone, `pnpm tauri android build --debug --apk --target aarch64` gives a
-debug-signed APK.
+The Makefile finds the newest NDK under `$ANDROID_HOME/ndk` when `NDK_HOME` isn't set. A release
+APK (`make build-android`) must be signed before it installs: see
+[docs/RELEASING.md](docs/RELEASING.md#android).
 
-Desktop installers come from `pnpm tauri build`.
+## Make targets
 
-## Scripts
+`make` (or `make help`) lists them all. The ones you'll use most:
 
 | Command | What it does |
 | --- | --- |
-| `pnpm dev` | Vite dev server only. In a browser the app shows a notice instead: it needs the native backend |
-| `pnpm tauri dev` | The full app in development |
-| `pnpm build` | Type-check and build the frontend into `dist/` |
-| `pnpm check` | Lint, type-check and unit tests: run this before committing |
-| `pnpm lint` / `pnpm lint:fix` | Biome lint and format check, or apply the fixes |
-| `pnpm test` | Vitest unit tests |
-| `pnpm bindings` | Regenerate `src/lib/bindings.ts` from the Rust commands |
+| `make dev` | The full app in development |
+| `make demo` | The interface with sample data in a browser, no backend needed |
+| `make check` | Everything CI checks: Biome, `tsc`, Vitest, Rust tests, rustfmt, Clippy, bindings drift |
+| `make fmt` | Format the TypeScript and Rust code |
+| `make bindings` | Regenerate `src/lib/bindings.ts` from the Rust commands |
+| `make build` | Installers for this computer: a DMG on macOS, `.exe` and `.msi` on Windows |
+| `make build-mac` | A universal DMG for Apple silicon and Intel (run `make setup-mac` once first) |
+| `make build-android` | A release APK for 64-bit phones |
+| `make screenshots` | Capture the app's screens for the website (needs Google Chrome) |
+| `make website-dev` | Run the website locally |
+| `make release VERSION=x.y.z` | Bump the version, tag and push: CI builds and publishes the release |
 
-Rust checks run from `src-tauri/`: `cargo fmt`, `cargo clippy --all-targets -- -D warnings`
-and `cargo test`.
+The pnpm scripts underneath still work: `pnpm dev` starts only the Vite server, and in a plain
+browser the app shows a notice, because it needs the native backend. `pnpm check` runs lint,
+type-check and unit tests, and `pnpm lint:fix` applies Biome's fixes.
 
 ### Typed IPC
 
@@ -84,18 +92,56 @@ along with the Rust change that caused it: CI fails if the two drift apart.
 
 ```
 src/                     React + TypeScript frontend
-  app/                   app shell, router, providers
+  app/                   app shell, sidebar, router, providers, menu and shortcut wiring
   components/            shared components; ui/ is generated by shadcn
   features/<feature>/    one folder per feature: its screens, components and queries
-  lib/                   bindings, API helpers, formatting, highlight anchoring
+  lib/                   bindings, API helpers, app commands, formatting, highlight anchoring
   stores/                small client-only state (preferences, focus mode)
+  demo/                  mock backend and sample data for demo mode
 src-tauri/               Rust backend
   migrations/            SQLite schema, applied in order at startup
   src/commands.rs        every command the webview can call
+  src/menu.rs            the macOS menu bar
   src/<domain>.rs        notebooks, sources, pages, highlights, flashcards, goals, stats
   capabilities/          what the webview is allowed to do
-docs/ARCHITECTURE.md     design decisions and how the parts fit together
+website/                 the download site (Astro), deployed to GitHub Pages
+demo/                    sample files used by demo mode
+scripts/screenshots.mjs  captures demo mode for the website
+app-icon.svg             source of every platform's app icon
+docs/                    ARCHITECTURE.md (how it fits together), RELEASING.md (how it ships)
 ```
+
+## Demo mode and screenshots
+
+`make demo` opens `demo.html`, which runs the real interface against an in-memory mock of the
+Rust commands, filled with sample notebooks, sources, highlights and cards. Nothing is saved.
+It's for trying the UI in a browser and for screenshots: `make screenshots` drives it with
+Google Chrome and writes light and dark captures to `website/src/assets/screenshots/`.
+
+## App icon
+
+Edit `app-icon.svg`, then regenerate every platform's icons:
+
+```sh
+pnpm tauri icon app-icon.svg
+rm -rf src-tauri/icons/ios       # until iOS is set up
+cp app-icon.svg website/public/favicon.svg
+```
+
+Android's adaptive icon uses the book on its own over the background colour in
+`src-tauri/gen/android/app/src/main/res/values/ic_launcher_background.xml`. Check the
+`mipmap-*/ic_launcher_foreground.png` files after regenerating.
+
+## Website and releases
+
+`website/` holds the download site: Home, Features, Students, Teachers, Readers, Download, FAQ
+and Privacy pages. It's built with Astro and plain CSS, and every push to `main` that touches it
+deploys it to GitHub Pages. `make website-dev` runs it locally.
+
+Pushing a `v*` tag builds the macOS DMG, the Windows installers and, when signing secrets are
+set, the Android APK, then publishes them as a GitHub release. The download buttons link to the
+latest release's files. [docs/RELEASING.md](docs/RELEASING.md) covers the steps, code signing
+and first-time setup.
 
 ## Your data
 
@@ -114,13 +160,23 @@ To back up, copy that folder while the app is closed. The log file sits in the O
 
 ## Keyboard shortcuts
 
-| Where | Key | Action |
+On macOS, every command is also in the menu bar. On Windows and Linux, the same commands use
+`Ctrl`.
+
+| Action | macOS | Windows and Linux |
 | --- | --- | --- |
-| Reader | `F` | Toggle focus mode |
-| Reader | `N` | Show or hide the notes panel |
-| Reader | `Esc` | Leave focus mode |
-| Review | `Space` / `Enter` | Show the answer |
-| Review | `1`–`4` | Again, Hard, Good, Easy |
+| New notebook | `⌘N` | `Ctrl+N` |
+| New note page (in a notebook) | `⇧⌘N` | `Ctrl+Shift+N` |
+| Import files (in a notebook) | `⌘O` | `Ctrl+O` |
+| Add a link (in a notebook) | `⇧⌘L` | `Ctrl+Shift+L` |
+| Show or hide the sidebar | `⌃⌘S` | `Ctrl+\` |
+| Today / Review | `⌘1` / `⌘2` | `Ctrl+1` / `Ctrl+2` |
+| Larger / smaller / actual text size (reader) | `⌘=` / `⌘-` / `⌘0` | `Ctrl+=` / `Ctrl+-` / `Ctrl+0` |
+| Focus mode (reader) | `⇧⌘F` or `F` | `F11` or `F` |
+| Highlights and notes panel (reader) | `⌥⌘I` or `N` | `N` |
+| Leave focus mode | `Esc` | `Esc` |
+| Show the answer (review) | `Space` / `Enter` | `Space` / `Enter` |
+| Grade a card (review) | `1`–`4`: Again, Hard, Good, Easy | `1`–`4` |
 
 ## Recommended editor setup
 

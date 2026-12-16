@@ -1,0 +1,284 @@
+---
+import {
+  ArrowRight,
+  BookOpen,
+  FilePen,
+  FilePlay,
+  FileText,
+  FileType,
+  Globe,
+  GraduationCap,
+  Headphones,
+  Highlighter,
+  Image,
+  Layers,
+  Library,
+  Lock,
+  School,
+  SquarePlay,
+  Target,
+  UserX,
+  WifiOff,
+} from "@lucide/astro";
+import DownloadButtons from "../components/DownloadButtons.astro";
+import Shot from "../components/Shot.astro";
+import Base from "../layouts/Base.astro";
+import { href } from "../lib/site";
+
+const kinds = [
+  { icon: FileText, label: "PDFs and lecture slides" },
+  { icon: BookOpen, label: "EPUB books" },
+  { icon: FilePen, label: "Word documents" },
+  { icon: FileType, label: "Notes in text or Markdown" },
+  { icon: Image, label: "Diagrams and photos" },
+  { icon: FilePlay, label: "Video lectures" },
+  { icon: Headphones, label: "Audio and podcasts" },
+  { icon: SquarePlay, label: "YouTube links" },
+  { icon: Globe, label: "Web pages" },
+];
+---
+
+<Base
+  title="Cerebral"
+  description="Cerebral keeps your PDFs, books, Word documents, images and videos in one notebook per subject. Highlight as you read, turn passages into flashcards and keep to a reading plan. Free for macOS, Windows and Android."
+>
+  <section class="hero">
+    <div class="container">
+      <div class="hero__copy">
+        <p class="eyebrow">For students, teachers and everyone who reads a lot</p>
+        <h1>Read closely. <mark>Remember</mark> what you read.</h1>
+        <p class="lede">
+          Cerebral keeps everything you study in one notebook per subject: PDFs, books, Word
+          documents, images and videos. Highlight as you read, turn what matters into flashcards,
+          and review a few minutes a day.
+        </p>
+        <DownloadButtons align="center" />
+      </div>
+      <div class="hero__shot">
+        <Shot
+          name="reader"
+          eager
+          alt="Cerebral showing a reading with yellow, green and blue highlights, the notebook's sources and notes in the sidebar, and the highlights and notes panel on the right."
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="kinds-title">
+    <div class="container">
+      <div class="section-head section-head--center">
+        <h2 id="kinds-title">Everything for a subject, side by side</h2>
+        <p class="lede">
+          Make a notebook for each course, book or project and bring in whatever you are studying
+          from. Cerebral opens each kind of file in a reader made for it.
+        </p>
+      </div>
+      <ul class="kinds">
+        {
+          kinds.map(({ icon: Icon, label }) => (
+            <li>
+              <Icon aria-hidden="true" />
+              {label}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--grouped" aria-labelledby="loop-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">How studying with Cerebral works</p>
+        <h2 id="loop-title">Read it, mark it, keep it</h2>
+      </div>
+
+      <div class="feature">
+        <div class="feature__copy">
+          <h3>Read without the noise</h3>
+          <p class="lede">
+            A calm reader for PDFs, books and documents, with paper, sepia and night pages. Focus
+            mode hides everything but the text, and Cerebral picks up where you stopped, on every
+            file.
+          </p>
+          <p><a href={href("/features#reader")}>More about the reader</a></p>
+        </div>
+        <Shot
+          name="reading"
+          alt="A reading in Cerebral with the sidebar and panels hidden, leaving only the text."
+        />
+      </div>
+
+      <div class="feature feature--flip">
+        <div class="feature__copy">
+          <h3>Highlight, then think on the page</h3>
+          <p class="lede">
+            Mark passages in five colours and add your own notes beside them. Every highlight
+            links back to its place in the source, and notes pages give you room for summaries,
+            outlines and checklists.
+          </p>
+          <p><a href={href("/features#notes")}>More about highlights and notes</a></p>
+        </div>
+        <Shot
+          name="page"
+          alt="A notes page in Cerebral with headings, a bulleted summary and a checklist."
+        />
+      </div>
+
+      <div class="feature">
+        <div class="feature__copy">
+          <h3>Remember it next month</h3>
+          <p class="lede">
+            Turn any highlight into a flashcard in one step. Cerebral schedules each card with
+            spaced repetition, so a few minutes of review a day keeps what you read from fading.
+          </p>
+          <p><a href={href("/features#review")}>More about flashcards</a></p>
+        </div>
+        <Shot
+          name="review"
+          alt="A flashcard in review, with the answer shown and buttons to rate it Again, Hard, Good or Easy."
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="who-title">
+    <div class="container">
+      <div class="section-head section-head--center">
+        <h2 id="who-title">Made for the people who read the most</h2>
+      </div>
+      <div class="grid grid--3">
+        <a class="card" href={href("/students")}>
+          <span class="card__icon"><GraduationCap aria-hidden="true" /></span>
+          <h3>Students</h3>
+          <p>
+            Lecture slides, set readings and recorded lectures for each course in one place, with
+            a reading plan that gets you to the exam on time.
+          </p>
+          <span class="card__more">For students <ArrowRight aria-hidden="true" /></span>
+        </a>
+        <a class="card" href={href("/teachers")}>
+          <span class="card__icon"><School aria-hidden="true" /></span>
+          <h3>Teachers</h3>
+          <p>
+            Gather readings, worksheets, diagrams and videos for each unit, annotate them, and
+            keep your lesson notes beside the sources they came from.
+          </p>
+          <span class="card__more">For teachers <ArrowRight aria-hidden="true" /></span>
+        </a>
+        <a class="card" href={href("/readers")}>
+          <span class="card__icon"><Library aria-hidden="true" /></span>
+          <h3>Readers</h3>
+          <p>
+            Read books and long articles in comfort, keep a daily reading habit, and build a
+            library of the passages you never want to lose.
+          </p>
+          <span class="card__more">For readers <ArrowRight aria-hidden="true" /></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--grouped" aria-labelledby="goals-title">
+    <div class="container feature feature--flip">
+      <div class="feature__copy">
+        <p class="eyebrow">Reading targets</p>
+        <h2 id="goals-title">A plan for every book on your list</h2>
+        <p class="lede">
+          Set a date to finish a book or a number of minutes to read each day. Cerebral works out
+          the pages a day you need, shows whether you are on track, and keeps your streak.
+        </p>
+        <ul class="checklist">
+          <li>
+            <Target aria-hidden="true" />
+            <span><strong>Finish by a date.</strong> See the daily pace that gets you there.</span>
+          </li>
+          <li>
+            <Layers aria-hidden="true" />
+            <span><strong>Today at a glance.</strong> Minutes read, streak and cards due.</span>
+          </li>
+          <li>
+            <Highlighter aria-hidden="true" />
+            <span><strong>Continue where you left off.</strong> Every file opens at your page.</span>
+          </li>
+        </ul>
+      </div>
+      <Shot
+        name="home"
+        alt="Cerebral's Today screen: minutes read this week, a 12-day streak, 17 cards due, recent reading and a grid of notebooks."
+      />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="private-title">
+    <div class="container">
+      <div class="section-head section-head--center">
+        <h2 id="private-title">Your library stays yours</h2>
+        <p class="lede">
+          Cerebral is a quiet tool, not a service. It keeps your files and notes on your own
+          computer or phone and never asks you to sign up.
+        </p>
+      </div>
+      <div class="grid grid--3">
+        <div class="card">
+          <span class="card__icon"><UserX aria-hidden="true" /></span>
+          <h3>No account</h3>
+          <p>Install it and start reading. There is nothing to sign up for and nothing to pay.</p>
+        </div>
+        <div class="card">
+          <span class="card__icon"><Lock aria-hidden="true" /></span>
+          <h3>No AI, no tracking</h3>
+          <p>
+            Your reading is not sent anywhere to be summarised, analysed or counted. What you
+            learn, you learn yourself.
+          </p>
+        </div>
+        <div class="card">
+          <span class="card__icon"><WifiOff aria-hidden="true" /></span>
+          <h3>Works offline</h3>
+          <p>
+            Everything you import is copied into Cerebral's library on your device, so it opens
+            on a train, in a library or anywhere without Wi-Fi.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--grouped" aria-labelledby="phone-title">
+    <div class="container feature">
+      <div class="feature__copy">
+        <p class="eyebrow">Android</p>
+        <h2 id="phone-title">Read on your phone too</h2>
+        <p class="lede">
+          The Android app has the same notebooks, reader, highlights and flashcards, laid out
+          for one hand. Review your cards on the bus and read a chapter in a queue.
+        </p>
+        <p class="small muted">
+          Each device keeps its own library for now. Sync between devices is planned.
+        </p>
+        <div class="button-row">
+          <a class="button button--bordered" href={href("/download#android")}>
+            Get the Android app
+            <ArrowRight aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+      <div class="phones">
+        <Shot name="phone-home" alt="Cerebral's Today screen on an Android phone." />
+        <Shot name="phone-reader" alt="Reading a highlighted text on an Android phone." />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="cta-title">
+    <div class="narrow cta">
+      <h2 id="cta-title">Start your first notebook today</h2>
+      <p class="lede">
+        Free for macOS, Windows and Android. Import a PDF you have to read this week and see how
+        it feels.
+      </p>
+      <DownloadButtons align="center" />
+    </div>
+  </section>
+</Base>

@@ -93,7 +93,15 @@ jobs:
               echo "$name=${!name}" >> "$GITHUB_ENV"
             fi
           done
-      - run: pnpm tauri build --target universal-apple-darwin --bundles app,dmg
+      # On CI, Tauri skips the AppleScript that lays out the DMG window (the app beside the
+      # Applications shortcut, as set in tauri.conf.json). The runners have a desktop session,
+      # so run it anyway, and fall back to a plain DMG if Finder doesn't answer in time.
+      - name: Build the app and DMG
+        run: |
+          TAURI_BUNDLER_DMG_IGNORE_CI=true pnpm tauri build --target universal-apple-darwin --bundles app,dmg || {
+            echo "::warning::The DMG layout step failed, so this DMG uses Finder's default layout."
+            pnpm tauri build --target universal-apple-darwin --bundles app,dmg
+          }
       - name: Upload to the release
         run: |
           mkdir -p out
@@ -201,5 +209,13 @@ jobs:
     name: Publish release
     needs: [macos, windows, android]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
     steps:
       - run: gh release edit "$TAG" --draft=false --latest --repo "$GITHUB_REPOSITORY"
+      # The download page shows the version and file sizes of the latest release.
+      - name: Rebuild the website
+        run: |
+          gh workflow run website.yml --ref "${{ github.event.repository.default_branch }}" --repo "$GITHUB_REPOSITORY" ||
+            echo "::warning::Could not start the website workflow. Run it by hand once Pages is enabled."

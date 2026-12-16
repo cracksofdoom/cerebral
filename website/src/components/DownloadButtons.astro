@@ -1,0 +1,59 @@
+---
+import { ArrowRight, Download } from "@lucide/astro";
+import { downloadUrl, INSTALLERS, latestRelease } from "../lib/release";
+import { href, RELEASES_URL } from "../lib/site";
+
+/**
+ * The main call to action: the installer for the visitor's system, chosen by the script in
+ * Base.astro, with a link to every other download. Without a published release yet, or
+ * without JavaScript, it points to the download page.
+ */
+interface Props {
+  align?: "start" | "center";
+}
+
+const { align = "start" } = Astro.props;
+const release = await latestRelease;
+const hasRelease = release !== null;
+const downloads = [
+  { os: "mac", id: "mac" },
+  { os: "windows", id: "windows" },
+  { os: "android", id: "android" },
+] as const;
+---
+
+<div class="download-cta" data-align={align}>
+  <div class="button-row">
+    {
+      hasRelease &&
+        downloads.map(({ os, id }) => (
+          <a class="button button--prominent os-only" data-os={os} href={downloadUrl(id)}>
+            <Download aria-hidden="true" />
+            {INSTALLERS[id].label}
+          </a>
+        ))
+    }
+    <a
+      class:list={["button button--prominent", hasRelease && "os-other"]}
+      href={hasRelease ? href("/download") : RELEASES_URL}
+    >
+      <Download aria-hidden="true" />
+      {hasRelease ? "Download Cerebral" : "Get Cerebral on GitHub"}
+    </a>
+    <a class="button button--bordered" href={href("/features")}>
+      See how it works
+      <ArrowRight aria-hidden="true" />
+    </a>
+  </div>
+  <p class="button-note">
+    Free for macOS, Windows and Android.
+    {
+      hasRelease && (
+        <>
+          {" "}
+          <a href={href("/download")}>All downloads</a>
+        </>
+      )
+    }
+  </p>
+</div>

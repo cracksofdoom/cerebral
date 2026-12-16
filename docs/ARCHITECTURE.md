@@ -28,9 +28,11 @@ How Cerebral is put together and why. For setup and scripts, see the [README](..
 | Server state | TanStack Query 5 | Caching, invalidation and loading/error states for every IPC read |
 | Client state | Zustand 5 (persisted) | Only preferences and transient UI state |
 | Routing | React Router 8 | Lazy routes keep the reader and editor out of the startup bundle |
-| Documents | react-pdf (pdf.js 6), epub.js, react-markdown | |
+| Documents | react-pdf (pdf.js 6), epub.js, react-markdown, mammoth + DOMPurify | mammoth turns Word files into plain HTML in the webview; DOMPurify strips anything executable |
+| Icons | lucide | One icon set for the app and the website. The project uses no emoji |
 | Notes editor | BlockNote | Block editor in the style of Notion, stored as JSON |
 | Tooling | Biome, Vitest, Testing Library, Clippy, rustfmt | |
+| Website | Astro 7, plain CSS, @lucide/astro | A static site with no client framework. Screenshots come from the app's demo mode |
 
 ## Process model
 
@@ -45,6 +47,7 @@ How Cerebral is put together and why. For setup and scripts, see the [README](..
 │ library/ folder of imported files (scope: $APPDATA/library/**)   │
 │ plugins: dialog, fs (Android content URIs), opener, log,         │
 │          window-state + single-instance (desktop only)           │
+│ menu.rs: macOS menu bar; clicks reach the webview as events      │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
@@ -123,7 +126,11 @@ expose `jumpTo(anchor)` for deep links from highlights.
   because scanned books use it.
 - **EPUB**: epub.js, paginated, with the reader theme injected into the book's iframe. Swipe
   and arrow keys turn pages.
-- **Text and Markdown**: rendered in-page, with links opening externally.
+- **Text, Markdown and Word**: rendered in-page, with links opening externally. Word files are
+  converted to HTML in the webview (mammoth), sanitised (DOMPurify) and then set in the reader's
+  own typography, so highlighting works exactly as for text.
+- **Images**: fitted to the window, with zoom from the toolbar, the keyboard or a pinch, and
+  drag or scroll to pan. Notes attach to the image as a whole.
 - **Video and audio**: native `<video>`/`<audio>` for files, the YouTube embed for links. A
   note taken while watching records the current timestamp.
 
@@ -133,9 +140,10 @@ data, not DOM positions:
 | Kind | Anchor |
 | --- | --- |
 | PDF | page number, the quote, and the 32 characters before it (whitespace removed) |
-| Text / Markdown | the quote and its prefix, as for PDF |
+| Text / Markdown / Word | the quote and its prefix, as for PDF |
 | EPUB | an EPUB CFI |
 | Media | seconds into the recording |
+| Image, web link | none: a note about the source as a whole |
 
 To restore a text highlight, the reader finds the quote in the rendered text and uses the
 prefix to choose between repeated occurrences. Highlights are painted with the CSS Custom
@@ -164,8 +172,9 @@ that actually passed, so a stuck timer can't inflate stats.
 
 ## Frontend structure
 
-- `src/app/` holds the shell (navigation rail on desktop, bottom bar on mobile), the router and
-  the providers.
+- `src/app/` holds the shell, the router and the providers. On desktop the shell is a sidebar
+  that changes with the route: Today, Review and the notebook list at the top level, and a
+  notebook's flashcards, sources and note pages inside one. On phones it's a bottom tab bar.
 - `src/features/<feature>/` holds a feature's screens, components and query hooks. Features
   import from each other's public pieces only where needed (the reader uses highlights, for
   example).
@@ -173,6 +182,39 @@ that actually passed, so a stuck timer can't inflate stats.
   re-add a component with `pnpm dlx shadcn@latest add <name>`.
 - Layout is responsive at 768 px. Below that, notebook navigation becomes lists and the reader's
   notes panel becomes a bottom sheet.
+
+### Commands, menu bar and shortcuts
+
+App-level actions (new notebook, import files, toggle the sidebar, text size, focus mode and
+so on) go through one small command bus, `src/lib/app-commands.ts`:
+
+- `APP_COMMANDS` lists the command ids. The screen that can perform a command registers a
+  handler with `useCommand(id, handler, enabled)`. A notebook registers "import files", and
+  the reader registers the text-size commands, for example. Unmounting removes the handler.
+- On **macOS**, `src-tauri/src/menu.rs` builds the native menu bar, with the same ids as its
+  menu item ids. A click emits a `menu-command` event, which `useMenuBar` dispatches. Every
+  time the set of registered handlers changes, the frontend calls `update_menu`, which
+  enables only the items that would do something and retitles the toggles (Show Sidebar or
+  Hide Sidebar). A unit test checks that the ids in `menu.rs` and `APP_COMMANDS` match.
+- On **Windows and Linux**, Tauri's menu bar would sit inside the window, so there is none:
+  `useKeyboardShortcuts` maps the same commands to `Ctrl` shortcuts in the webview.
+- On **Android**, neither applies, and every command also has a button.
+
+### Window chrome
+
+On macOS the window uses an overlay title bar (`titleBarStyle: "Overlay"`, `hiddenTitle`). The
+traffic lights sit over the sidebar's header, and the sidebar toggle sits beside them.
+`src/app/chrome.ts` holds those measurements. The `--chrome-inset` CSS variable tells headers
+how far to indent when the sidebar is hidden and the traffic lights sit over the content.
+Headers carry `data-tauri-drag-region`, so the window can be moved by its top strip. On
+Windows and Linux the system title bar stays, and the inset is zero.
+
+### Demo mode
+
+`demo.html` boots the same app with `src/demo/backend.ts` installed through Tauri's
+`mockIPC`. That is an in-memory implementation of the commands, filled with sample notebooks.
+It lets you try the interface in a browser without the Rust backend, and `scripts/screenshots.mjs`
+uses it to capture the website's screenshots. It isn't part of the production bundle.
 
 ## Security
 
@@ -211,11 +253,14 @@ from rows.
 - **Rust**: unit tests per domain module against an in-memory database: imports and type
   detection, progress and completion, goal evaluation, streaks, FSRS reviews, recursive page
   deletion.
-- **Frontend**: Vitest for pure logic: formatting, YouTube URL parsing, and text anchoring
-  (finding a quote by its prefix).
-- **CI** (`.github/workflows/ci.yml`): Biome, `tsc`, Vitest and a production build. On the Rust
-  side: `cargo fmt`, Clippy with warnings as errors, `cargo test`, and a check that the
-  generated bindings are up to date.
+- **Frontend**: Vitest for pure logic: formatting, YouTube URL parsing, text anchoring
+  (finding a quote by its prefix), and the command bus, including a check that the macOS menu
+  and `APP_COMMANDS` agree.
+- **CI** (`.github/workflows/ci.yml`): Biome, `tsc`, Vitest and a production build, plus a build
+  of the website. On the Rust side: `cargo fmt`, Clippy with warnings as errors, `cargo test`,
+  and a check that the generated bindings are up to date.
+- **Releases** (`.github/workflows/release.yml`) and **the website**
+  (`.github/workflows/website.yml`) are covered in [RELEASING.md](RELEASING.md).
 
 ## Roadmap and known gaps
 
@@ -225,6 +270,10 @@ from rows.
 - **Export**: notes to Markdown, flashcards to Anki (`.apkg`) or CSV.
 - **Web pages** open externally. A saved reader-mode copy would make them first-class sources.
 - **Backups and sync**: see above.
-- **Auto-update** via `tauri-plugin-updater`, once releases are published somewhere.
+- **Auto-update** via `tauri-plugin-updater`. Releases are already on GitHub, so this needs an
+  updater signing key and a `latest.json` asset from the release workflow.
+- **Signed installers**: macOS builds are ad-hoc signed and Windows builds are unsigned until
+  certificates are added (see [RELEASING.md](RELEASING.md#signing)).
+- **Linux packages** build with `make build` but aren't published.
 - **Tests**: no component or end-to-end tests yet. WebdriverIO with `tauri-driver` is the
   supported route for desktop end-to-end tests.

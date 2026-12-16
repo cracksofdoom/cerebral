@@ -1,0 +1,123 @@
+---
+import { BookOpen, Flame, Highlighter, Moon, Quote, Target } from "@lucide/astro";
+import DownloadButtons from "../components/DownloadButtons.astro";
+import Shot from "../components/Shot.astro";
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="For readers"
+  description="Read EPUB books, PDFs and long articles in a calm reader, keep a daily reading habit with targets and streaks, and keep every passage you highlight."
+  image="reading"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">For readers</p>
+        <h1>For people who finish books <mark class="mark--pink">and keep them</mark></h1>
+        <p class="lede">
+          A calm place to read books, papers and long articles, a gentle push to read every day,
+          and a home for every passage you never want to lose.
+        </p>
+        <DownloadButtons />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--grouped" aria-labelledby="read-title">
+    <div class="container">
+      <div class="feature">
+        <div class="feature__copy">
+          <p class="eyebrow">Reading</p>
+          <h2 id="read-title">Only the page</h2>
+          <p class="lede">
+            Open an EPUB or a PDF and hide everything else. Choose paper, sepia or night pages,
+            set the text size and line spacing you like, and come back to the exact place you
+            left.
+          </p>
+          <ul class="checklist">
+            <li>
+              <BookOpen aria-hidden="true" />
+              <span><strong>EPUB books</strong>, PDFs, Word documents and Markdown.</span>
+            </li>
+            <li>
+              <Moon aria-hidden="true" />
+              <span><strong>Night pages</strong> whenever your system is in dark mode, with Auto.</span>
+            </li>
+          </ul>
+        </div>
+        <Shot
+          name="reading"
+          alt="A long reading in Cerebral with nothing on screen but the text and its highlights."
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="habit-title">
+    <div class="container feature feature--flip">
+      <div class="feature__copy">
+        <p class="eyebrow">The habit</p>
+        <h2 id="habit-title">Twenty minutes a day adds up</h2>
+        <p class="lede">
+          Give a book a daily target in minutes, or a date to finish it by. Cerebral counts only
+          the time you spend reading and keeps your streak going.
+        </p>
+        <ul class="checklist">
+          <li>
+            <Target aria-hidden="true" />
+            <span><strong>Daily minutes</strong> or a finish-by date for each book.</span>
+          </li>
+          <li>
+            <Flame aria-hidden="true" />
+            <span><strong>Streaks</strong> and a week of reading at a glance.</span>
+          </li>
+        </ul>
+      </div>
+      <Shot
+        name="home"
+        alt="The Today screen showing 38 minutes read today, a 12-day streak and books in progress."
+      />
+    </div>
+  </section>
+
+  <section class="section section--grouped" aria-labelledby="keep-title">
+    <div class="container feature">
+      <div class="feature__copy">
+        <p class="eyebrow">Keeping it</p>
+        <h2 id="keep-title">A commonplace book that writes itself</h2>
+        <p class="lede">
+          Every passage you highlight is kept with its book and page. Add a thought beside it,
+          gather your favourites into a page, or turn a line you want to know by heart into a
+          flashcard.
+        </p>
+        <ul class="checklist">
+          <li>
+            <Highlighter aria-hidden="true" />
+            <span><strong>Highlights</strong> in five colours, with notes.</span>
+          </li>
+          <li>
+            <Quote aria-hidden="true" />
+            <span><strong>Quotes in your notes</strong>, cited to the page.</span>
+          </li>
+        </ul>
+      </div>
+      <div class="passage">
+        <p class="passage__source">Highlighted while reading</p>
+        <p>
+          <mark>Familiarity is not the same as recall.</mark> Rereading feels productive because
+          the words grow familiar, but <mark class="mark--blue">pulling an idea back from memory
+          takes effort, and that effort is what strengthens it</mark>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="readers-cta">
+    <div class="narrow cta">
+      <h2 id="readers-cta">Start with the book on your nightstand</h2>
+      <p class="lede">Free for Mac, Windows and Android, with no account to create.</p>
+      <DownloadButtons align="center" />
+    </div>
+  </section>
+</Base>

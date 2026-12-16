@@ -1,0 +1,44 @@
+---
+import { Download, Menu } from "@lucide/astro";
+import { href, isCurrent, NAV } from "../lib/site";
+
+const current = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href={href("/")}>
+      <img src={href("/favicon.svg")} alt="" width="28" height="28" />
+      Cerebral
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      {
+        NAV.map(({ path, label }) => (
+          <a href={href(path)} aria-current={isCurrent(current, path) ? "page" : undefined}>
+            {label}
+          </a>
+        ))
+      }
+    </nav>
+    <a class="button button--prominent button--small header-download" href={href("/download")}>
+      <Download aria-hidden="true" />
+      Download
+    </a>
+    <details class="menu">
+      <summary aria-label="Menu"><Menu aria-hidden="true" /></summary>
+      <nav class="menu__panel" aria-label="Main">
+        {
+          NAV.map(({ path, label }) => (
+            <a href={href(path)} aria-current={isCurrent(current, path) ? "page" : undefined}>
+              {label}
+            </a>
+          ))
+        }
+        <a class="button button--prominent" href={href("/download")}>
+          <Download aria-hidden="true" />
+          Download
+        </a>
+      </nav>
+    </details>
+  </div>
+</header>

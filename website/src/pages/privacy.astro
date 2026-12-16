@@ -1,0 +1,74 @@
+---
+import Base from "../layouts/Base.astro";
+import { ISSUES_URL } from "../lib/site";
+---
+
+<Base
+  title="Privacy"
+  description="Cerebral has no account, no analytics and no AI. Your files and notes stay on your device. This page explains what that means in practice."
+>
+  <section class="page-hero">
+    <div class="narrow">
+      <div class="section-head">
+        <p class="eyebrow">Privacy</p>
+        <h1>Your reading is nobody else's business</h1>
+        <p class="lede">
+          The short version: Cerebral keeps everything on your device, has no accounts, and
+          collects nothing about you.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 0">
+    <div class="narrow prose">
+      <h2>The app</h2>
+      <ul>
+        <li>
+          <strong>Your files, highlights, notes, flashcards and reading history stay on your
+          device</strong>, in Cerebral's own folder. Cerebral never uploads them.
+        </li>
+        <li>
+          <strong>There is no account</strong>, so Cerebral never asks for your name or email
+          address.
+        </li>
+        <li>
+          <strong>No analytics, crash reporting or advertising.</strong> Cerebral doesn't measure
+          how you use it. If something goes wrong, it writes a log file on your own device and
+          nowhere else.
+        </li>
+        <li><strong>No AI.</strong> Nothing you read is sent to an AI service.</li>
+      </ul>
+
+      <h2>When Cerebral goes online</h2>
+      <p>Cerebral works offline. It only connects to the internet when you ask it to:</p>
+      <ul>
+        <li>
+          <strong>YouTube videos</strong> you add play through YouTube's privacy-enhanced player
+          (youtube-nocookie.com) and their thumbnails load from YouTube. Google's privacy policy
+          applies to what YouTube receives.
+        </li>
+        <li>
+          <strong>Web links</strong> you add open in your own web browser.
+        </li>
+        <li>
+          <strong>On Windows 10</strong>, the installer may download Microsoft Edge WebView2 if
+          it isn't installed yet.
+        </li>
+      </ul>
+
+      <h2>This website</h2>
+      <p>
+        This site has no cookies, analytics or tracking scripts. It is hosted on GitHub Pages,
+        and downloads are served by GitHub, which may keep standard server logs such as IP
+        addresses, as described in GitHub's privacy statement.
+      </p>
+
+      <h2>Questions</h2>
+      <p>
+        If anything here is unclear, <a href={ISSUES_URL}>ask on GitHub</a>. If Cerebral's
+        behaviour ever changes, this page will say so before the change ships.
+      </p>
+    </div>
+  </section>
+</Base>

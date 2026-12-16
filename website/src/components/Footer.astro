@@ -1,0 +1,51 @@
+---
+import { latestRelease } from "../lib/release";
+import { href, ISSUES_URL, RELEASES_URL, REPO_URL } from "../lib/site";
+
+const release = await latestRelease;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <div class="site-footer__about">
+      <a class="brand" href={href("/")}>
+        <img src={href("/favicon.svg")} alt="" width="28" height="28" />
+        Cerebral
+      </a>
+      <p style="margin-top: 0.75rem">
+        A study app for reading closely and remembering what you read. Free for macOS, Windows
+        and Android.
+      </p>
+      <p>
+        {release ? `Version ${release.version}. ` : ""}No account, no AI, no tracking. © {year} the
+        Cerebral authors.
+      </p>
+    </div>
+    <nav aria-labelledby="footer-product">
+      <h2 id="footer-product">Cerebral</h2>
+      <ul>
+        <li><a href={href("/features")}>Features</a></li>
+        <li><a href={href("/download")}>Download</a></li>
+        <li><a href={href("/faq")}>FAQ</a></li>
+        <li><a href={href("/privacy")}>Privacy</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="footer-for">
+      <h2 id="footer-for">Made for</h2>
+      <ul>
+        <li><a href={href("/students")}>Students</a></li>
+        <li><a href={href("/teachers")}>Teachers</a></li>
+        <li><a href={href("/readers")}>Readers</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="footer-more">
+      <h2 id="footer-more">More</h2>
+      <ul>
+        <li><a href={RELEASES_URL}>Release notes</a></li>
+        <li><a href={REPO_URL}>Source code</a></li>
+        <li><a href={ISSUES_URL}>Report a problem</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>

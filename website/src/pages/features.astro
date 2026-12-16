@@ -1,0 +1,355 @@
+---
+import {
+  BookOpen,
+  CalendarClock,
+  Check,
+  Expand,
+  FilePen,
+  FilePlay,
+  FileText,
+  Flame,
+  Highlighter,
+  Image,
+  Keyboard,
+  Layers,
+  Lock,
+  Moon,
+  NotebookPen,
+  PanelLeft,
+  Quote,
+  Repeat,
+  SquarePlay,
+  Target,
+  Timer,
+} from "@lucide/astro";
+import DownloadButtons from "../components/DownloadButtons.astro";
+import Shot from "../components/Shot.astro";
+import Base from "../layouts/Base.astro";
+import { href } from "../lib/site";
+
+const shortcuts = [
+  { action: "New notebook", mac: "⌘N", windows: "Ctrl+N" },
+  { action: "New note", mac: "⇧⌘N", windows: "Ctrl+Shift+N" },
+  { action: "Import files", mac: "⌘O", windows: "Ctrl+O" },
+  { action: "Add a link", mac: "⇧⌘L", windows: "Ctrl+Shift+L" },
+  { action: "Show or hide the sidebar", mac: "⌃⌘S", windows: "Ctrl+\\" },
+  { action: "Focus mode", mac: "⇧⌘F or F", windows: "F11 or F" },
+  { action: "Highlights and notes panel", mac: "⌥⌘I or N", windows: "N" },
+  { action: "Bigger and smaller text", mac: "⌘= and ⌘-", windows: "Ctrl+= and Ctrl+-" },
+  { action: "Today and Review", mac: "⌘1 and ⌘2", windows: "Ctrl+1 and Ctrl+2" },
+];
+---
+
+<Base
+  title="Features"
+  description="Notebooks for every subject, a calm reader for PDFs, books, Word documents, images and video, highlights and notes, spaced-repetition flashcards and reading targets."
+  image="pdf"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Features</p>
+        <h1>Everything you need to study a text, and nothing you don't</h1>
+        <p class="lede">
+          Cerebral brings the four parts of studying into one app: a place for your material, a
+          reader to work through it, somewhere to put your thinking, and a way to keep it.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--grouped" id="notebooks" aria-labelledby="notebooks-title">
+    <div class="container feature">
+      <div class="feature__copy">
+        <p class="eyebrow">Notebooks and sources</p>
+        <h2 id="notebooks-title">One notebook for each subject</h2>
+        <p class="lede">
+          A notebook holds the sources for a course, a book or a project, and the notes you write
+          about them. Give it an icon and a colour, and Cerebral shows what you are reading, what
+          you have highlighted and which cards are due.
+        </p>
+        <ul class="checklist">
+          <li>
+            <FileText aria-hidden="true" />
+            <span><strong>PDFs and EPUB books</strong>, with their page count and author.</span>
+          </li>
+          <li>
+            <FilePen aria-hidden="true" />
+            <span><strong>Word documents</strong>, text and Markdown notes.</span>
+          </li>
+          <li>
+            <Image aria-hidden="true" />
+            <span><strong>Images</strong>: diagrams, scans and photos of the whiteboard.</span>
+          </li>
+          <li>
+            <FilePlay aria-hidden="true" />
+            <span><strong>Video and audio files</strong>, such as recorded lectures.</span>
+          </li>
+          <li>
+            <SquarePlay aria-hidden="true" />
+            <span><strong>YouTube and web links</strong>, kept beside your files.</span>
+          </li>
+        </ul>
+        <p class="small muted">
+          Files you import are copied into Cerebral's library, so moving or deleting the
+          original does not break your notebook.
+        </p>
+      </div>
+      <Shot
+        name="notebook"
+        alt="A Cognitive Psychology notebook with its sources and notes in the sidebar, a reading target and recent highlights."
+      />
+    </div>
+  </section>
+
+  <section class="section" id="reader" aria-labelledby="reader-title">
+    <div class="container">
+      <div class="feature feature--flip">
+        <div class="feature__copy">
+          <p class="eyebrow">The reader</p>
+          <h2 id="reader-title">A reader for every kind of source</h2>
+          <p class="lede">
+            Each source opens in a reader built for it, and always at the place you left it.
+          </p>
+          <ul class="checklist">
+            <li>
+              <Moon aria-hidden="true" />
+              <span>
+                <strong>Paper, sepia and night pages</strong>, or Auto to follow your system.
+                Adjust text size and line spacing, or zoom a PDF.
+              </span>
+            </li>
+            <li>
+              <Expand aria-hidden="true" />
+              <span>
+                <strong>Focus mode</strong> fills the screen with the text and hides everything
+                else. Press <kbd>F</kbd> to enter it and <kbd>Esc</kbd> to leave.
+              </span>
+            </li>
+            <li>
+              <Timer aria-hidden="true" />
+              <span>
+                <strong>Honest reading time.</strong> Cerebral counts the minutes you actually
+                spend reading, not the time a file sits open.
+              </span>
+            </li>
+          </ul>
+        </div>
+        <Shot
+          name="pdf"
+          alt="Lecture slides open as a PDF in Cerebral, with highlights on the slide and the notes panel beside it."
+        />
+      </div>
+      <div class="shots-2">
+        <div>
+          <Shot
+            name="word"
+            alt="A Word document of seminar questions, shown as clean, readable text."
+            sizes="(min-width: 72rem) 36rem, 100vw"
+          />
+          <p class="shot-caption">Word documents read like a page, not like a form.</p>
+        </div>
+        <div>
+          <Shot
+            name="image"
+            alt="A chart of the forgetting curve opened as an image, with zoom controls."
+            sizes="(min-width: 72rem) 36rem, 100vw"
+          />
+          <p class="shot-caption">Zoom into diagrams and write notes about them.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--grouped" id="notes" aria-labelledby="notes-title">
+    <div class="container feature">
+      <div class="feature__copy">
+        <p class="eyebrow">Highlights and notes</p>
+        <h2 id="notes-title">Think on the page</h2>
+        <p class="lede">
+          Select a passage to <mark>highlight it</mark> in one of five colours, add a thought, or
+          make a flashcard from it.
+          In a video, a note saves the moment you wrote it.
+        </p>
+        <ul class="checklist">
+          <li>
+            <Highlighter aria-hidden="true" />
+            <span><strong>Every highlight links back</strong> to its page or moment.</span>
+          </li>
+          <li>
+            <Quote aria-hidden="true" />
+            <span>
+              <strong>Send a highlight to a note</strong> as a quote, with its page number or
+              timestamp as the citation.
+            </span>
+          </li>
+          <li>
+            <NotebookPen aria-hidden="true" />
+            <span>
+              <strong>Notes pages</strong> with headings, lists, checklists, tables and quotes.
+              Nest pages inside each other to outline a whole course.
+            </span>
+          </li>
+        </ul>
+      </div>
+      <Shot
+        name="page"
+        alt="A notes page called Exam summary, with headings, a list of key ideas and a checklist, and nested pages in the sidebar."
+      />
+    </div>
+  </section>
+
+  <section class="section" id="review" aria-labelledby="review-title">
+    <div class="container feature feature--flip">
+      <div class="feature__copy">
+        <p class="eyebrow">Flashcards</p>
+        <h2 id="review-title">Remember what you read</h2>
+        <p class="lede">
+          Make a card from any highlight in one step, or write your own. Cerebral schedules
+          every card with FSRS, a modern spaced-repetition method, so each one comes back just
+          before you would forget it.
+        </p>
+        <ul class="checklist">
+          <li>
+            <Repeat aria-hidden="true" />
+            <span>
+              <strong>Rate each answer</strong> Again, Hard, Good or Easy, and the next review is
+              set for you.
+            </span>
+          </li>
+          <li>
+            <Layers aria-hidden="true" />
+            <span>
+              <strong>Review everything due</strong> in one session, or one notebook at a time.
+            </span>
+          </li>
+          <li>
+            <BookOpen aria-hidden="true" />
+            <span><strong>Cards remember their source</strong>, so you can reread the passage.</span>
+          </li>
+        </ul>
+      </div>
+      <Shot
+        name="review"
+        alt="A review session showing the question 'What is the spacing effect?', its answer, and four rating buttons."
+      />
+    </div>
+  </section>
+
+  <section class="section section--grouped" id="targets" aria-labelledby="targets-title">
+    <div class="container feature">
+      <div class="feature__copy">
+        <p class="eyebrow">Reading targets</p>
+        <h2 id="targets-title">Keep a steady pace</h2>
+        <p class="lede">
+          Give any source a target and Cerebral keeps you to it. The Today screen shows your
+          minutes this week, your streak, and the cards waiting for review.
+        </p>
+        <ul class="checklist">
+          <li>
+            <CalendarClock aria-hidden="true" />
+            <span>
+              <strong>Finish by a date</strong>: see the pages a day you need, and whether you are
+              ahead or behind.
+            </span>
+          </li>
+          <li>
+            <Target aria-hidden="true" />
+            <span><strong>Read every day</strong>: set the minutes and keep the habit.</span>
+          </li>
+          <li>
+            <Flame aria-hidden="true" />
+            <span><strong>Streaks</strong> count every day you read.</span>
+          </li>
+        </ul>
+      </div>
+      <Shot
+        name="home"
+        alt="The Today screen with minutes read this week, a 12-day streak and 17 cards due for review."
+      />
+    </div>
+  </section>
+
+  <section class="section" id="desktop" aria-labelledby="desktop-title">
+    <div class="container feature feature--flip">
+      <div class="feature__copy">
+        <p class="eyebrow">On your computer</p>
+        <h2 id="desktop-title">At home on Mac and Windows</h2>
+        <p class="lede">
+          Cerebral follows your system's light or dark appearance and uses the standard
+          shortcuts. On a Mac every command is also in the menu bar.
+        </p>
+        <ul class="checklist">
+          <li>
+            <PanelLeft aria-hidden="true" />
+            <span>
+              <strong>One sidebar</strong> for your notebooks, or a notebook's sources and notes.
+              Hide it when you want the room.
+            </span>
+          </li>
+          <li>
+            <Keyboard aria-hidden="true" />
+            <span><strong>Keyboard shortcuts</strong> for everything you do often.</span>
+          </li>
+        </ul>
+      </div>
+      <table class="shortcuts">
+        <caption class="visually-hidden">Keyboard shortcuts</caption>
+        <thead>
+          <tr><th scope="col">Action</th><th scope="col">Mac</th><th scope="col">Windows</th></tr>
+        </thead>
+        <tbody>
+          {
+            shortcuts.map((s) => (
+              <tr>
+                <td>{s.action}</td>
+                <td>{s.mac}</td>
+                <td>{s.windows}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section section--grouped" id="phone" aria-labelledby="phone-title">
+    <div class="container feature">
+      <div class="feature__copy">
+        <p class="eyebrow">On your phone</p>
+        <h2 id="phone-title">The same notebooks on Android</h2>
+        <p class="lede">
+          Read, highlight and review on your phone, with a layout made for one hand. Each device
+          keeps its own library for now; sync between devices is planned.
+        </p>
+        <p><a href={href("/download#android")}>Get the Android app</a></p>
+      </div>
+      <div class="phones">
+        <Shot name="phone-notebook" alt="A notebook on an Android phone, with its sources and notes." />
+        <Shot name="phone-reader" alt="Reading on an Android phone." />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="privacy" aria-labelledby="privacy-title">
+    <div class="narrow cta">
+      <span class="card__icon"><Lock aria-hidden="true" /></span>
+      <h2 id="privacy-title">Private by design</h2>
+      <p class="lede">
+        No account, no AI and no tracking. Your files and notes stay on your device.
+      </p>
+      <ul class="checklist" style="text-align: left">
+        <li>
+          <Check aria-hidden="true" />
+          <span>Everything works offline, apart from YouTube and web links.</span>
+        </li>
+        <li>
+          <Check aria-hidden="true" />
+          <span>Cerebral never uploads your files, highlights or notes.</span>
+        </li>
+      </ul>
+      <p><a href={href("/privacy")}>Read the privacy policy</a></p>
+      <DownloadButtons align="center" />
+    </div>
+  </section>
+</Base>

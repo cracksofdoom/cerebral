@@ -1,0 +1,140 @@
+---
+import { ChevronDown } from "@lucide/astro";
+import Base from "../layouts/Base.astro";
+import { href, ISSUES_URL, RELEASES_URL, REPO_URL } from "../lib/site";
+
+interface Item {
+  q: string;
+  a: string;
+}
+
+const groups: { title: string; items: Item[] }[] = [
+  {
+    title: "The basics",
+    items: [
+      {
+        q: "How much does Cerebral cost?",
+        a: "Nothing. Cerebral is free to download and use on every platform, with no subscription and no paid tier.",
+      },
+      {
+        q: "Do I need an account?",
+        a: "No. Install it and start a notebook. Cerebral has no sign-up, no login and no email address to give.",
+      },
+      {
+        q: "Does Cerebral use AI?",
+        a: "No. It doesn't summarise, rewrite or generate anything, and your reading is never sent to an AI service. Cerebral helps you read, mark and remember; the thinking stays yours.",
+      },
+      {
+        q: "Which devices does it run on?",
+        a: "Macs with macOS 13 Ventura or later (Apple silicon and Intel), Windows 10 and 11 (64-bit), and Android phones with Android 7.0 or later. There is no iPhone, iPad or Linux version yet.",
+      },
+    ],
+  },
+  {
+    title: "Your files",
+    items: [
+      {
+        q: "What can I import?",
+        a: "PDFs, EPUB books, Word documents (.docx), plain text and Markdown, images (PNG, JPEG, GIF, WebP, AVIF, BMP and SVG), video (MP4, MOV, WebM, MKV) and audio (MP3, M4A, AAC, WAV, OGG, FLAC). You can also add YouTube videos and web pages by link.",
+      },
+      {
+        q: "Why won't my file open?",
+        a: "Older Word files (.doc) and iPhone photos in HEIC format aren't supported yet. Save the document as .docx, or export the photo as JPEG or PNG, and import that. Copy-protected (DRM) e-books can't be opened either.",
+      },
+      {
+        q: "Where are my notebooks stored?",
+        a: "On your device, in Cerebral's own folder. On a Mac that is ~/Library/Application Support/ug.dcpower.cerebral, and on Windows %APPDATA%\\ug.dcpower.cerebral. Imported files are copied into a library folder there, so the originals can be moved or deleted.",
+      },
+      {
+        q: "How do I back up my notebooks?",
+        a: "Quit Cerebral, then copy its folder (see the answer above) to a backup drive or cloud folder. To restore, quit Cerebral and copy the folder back.",
+      },
+      {
+        q: "Can I sync between my laptop and my phone?",
+        a: "Not yet. Each device keeps its own library for now. Sync is planned.",
+      },
+    ],
+  },
+  {
+    title: "Installing and updating",
+    items: [
+      {
+        q: "Why does my Mac or PC warn me when I open Cerebral?",
+        a: "Cerebral isn't yet signed with paid Apple and Microsoft developer certificates, so macOS and Windows ask you to confirm the first time. The Download page shows the two clicks it takes.",
+      },
+      {
+        q: "How do I update?",
+        a: "Download the latest version from the Download page and install it over the old one. Your notebooks, highlights and cards are kept.",
+      },
+      {
+        q: "How do I uninstall it?",
+        a: "On a Mac, drag Cerebral from Applications to the Bin. On Windows, open Settings, then Apps, then Installed apps, and uninstall Cerebral. On Android, press and hold the icon and choose Uninstall. To remove your notebooks too on a computer, delete Cerebral's folder (see 'Where are my notebooks stored?').",
+      },
+    ],
+  },
+  {
+    title: "Studying",
+    items: [
+      {
+        q: "How does the flashcard schedule work?",
+        a: "Cerebral uses FSRS, a modern spaced-repetition method. After each answer you rate it Again, Hard, Good or Easy, and the card comes back when you are likely to be close to forgetting it: soon for new or difficult cards, weeks or months later for ones you know well.",
+      },
+      {
+        q: "How are reading minutes counted?",
+        a: "Only while you are reading: Cerebral counts while the reader is on screen and you have scrolled, turned a page or played something in the last three minutes. Leaving a book open on your desk doesn't add to your minutes.",
+      },
+      {
+        q: "Can I share a notebook with my class?",
+        a: "Not at the moment. Cerebral is a personal app, and notebooks stay on the device they were made on.",
+      },
+    ],
+  },
+];
+---
+
+<Base
+  title="Questions and answers"
+  description="Answers about Cerebral: what it costs, which files it opens, where your notebooks are stored, installing, updating and studying."
+>
+  <section class="page-hero">
+    <div class="narrow">
+      <div class="section-head">
+        <p class="eyebrow">FAQ</p>
+        <h1>Questions and answers</h1>
+        <p class="lede">
+          Can't find what you're looking for? <a href={ISSUES_URL}>Ask on GitHub</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 0">
+    <div class="narrow grid" style="gap: 3rem">
+      {
+        groups.map((group) => (
+          <section class="grid" style="gap: 1rem" aria-label={group.title}>
+            <h2 style="font-size: var(--text-title-2)">{group.title}</h2>
+            <div class="faq">
+              {group.items.map((item) => (
+                <details>
+                  <summary>
+                    {item.q}
+                    <ChevronDown aria-hidden="true" />
+                  </summary>
+                  <div class="faq__answer">
+                    <p>{item.a}</p>
+                  </div>
+                </details>
+              ))}
+            </div>
+          </section>
+        ))
+      }
+      <p class="small muted">
+        More: <a href={href("/download")}>Download and install</a> ·{" "}
+        <a href={href("/privacy")}>Privacy</a> · <a href={RELEASES_URL}>Release notes</a> ·{" "}
+        <a href={REPO_URL}>Source code</a>
+      </p>
+    </div>
+  </section>
+</Base>

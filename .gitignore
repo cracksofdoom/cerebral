@@ -3,6 +3,8 @@ node_modules/
 
 # Build output
 /dist/
+website/dist/
+website/.astro/
 /target/
 *.tsbuildinfo
 node_modules/.tmp/
@@ -19,3 +21,9 @@ node_modules/.tmp/
 .env
 .env.*
 !.env.example
+
+# Signing keys
+*.jks
+*.keystore
+*.p12
+keystore.properties

@@ -1,0 +1,129 @@
+---
+import { CalendarClock, FilePlay, FileText, Highlighter, Layers, Smartphone } from "@lucide/astro";
+import DownloadButtons from "../components/DownloadButtons.astro";
+import Shot from "../components/Shot.astro";
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="For students"
+  description="Keep lecture slides, readings and recordings for each course in one notebook, highlight as you read, plan your reading before the exam, and review with flashcards."
+  image="pdf"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">For students</p>
+        <h1>Walk into the exam having <mark>actually read</mark> it</h1>
+        <p class="lede">
+          Cerebral turns a semester of slides, set readings and recorded lectures into something
+          you can work through, a few pages and a few cards at a time.
+        </p>
+        <DownloadButtons />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--grouped" aria-labelledby="course-title">
+    <div class="container feature">
+      <div class="feature__copy">
+        <p class="eyebrow">Week one</p>
+        <h2 id="course-title">A notebook for each course</h2>
+        <p class="lede">
+          Import the module handbook, the lecture slides and the set readings as they arrive.
+          Add the recorded lectures and the YouTube videos your lecturer links to. Everything
+          for the course is in one list, and each file opens where you stopped.
+        </p>
+        <ul class="checklist">
+          <li>
+            <FileText aria-hidden="true" />
+            <span><strong>Slides and papers</strong> as PDFs, textbooks as EPUB.</span>
+          </li>
+          <li>
+            <FilePlay aria-hidden="true" />
+            <span><strong>Lecture recordings</strong>, with notes saved at the minute you wrote them.</span>
+          </li>
+        </ul>
+      </div>
+      <Shot
+        name="pdf"
+        alt="Lecture slides on memory and forgetting, open in Cerebral beside the course's notebook."
+      />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="active-title">
+    <div class="container feature feature--flip">
+      <div class="feature__copy">
+        <p class="eyebrow">Every week</p>
+        <h2 id="active-title">Read actively, not just more</h2>
+        <p class="lede">
+          Highlight definitions in one colour and examples in another. Write a note when a
+          passage connects to something from last week. Collect the best quotes into a summary
+          page as you go, each with its page number.
+        </p>
+        <ul class="checklist">
+          <li>
+            <Highlighter aria-hidden="true" />
+            <span><strong>Five highlight colours</strong> for your own system.</span>
+          </li>
+        </ul>
+      </div>
+      <div class="passage">
+        <p class="passage__source">From your reading for PSY 210</p>
+        <p>
+          The pattern Ebbinghaus found has held up ever since: <mark>memory fades quickly at
+          first and then more slowly</mark>. Two hours of revision split across four days beats
+          the same two hours the night before an exam, because{" "}
+          <mark class="mark--green">each review happens just as the memory has started to
+          fade</mark>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--grouped" aria-labelledby="plan-title">
+    <div class="container feature">
+      <div class="feature__copy">
+        <p class="eyebrow">Before the exam</p>
+        <h2 id="plan-title">A plan you can keep</h2>
+        <p class="lede">
+          Set the date you need to finish each reading. Cerebral tells you the pages a day that
+          gets you there and warns you when you fall behind, long before the week of the exam.
+        </p>
+        <ul class="checklist">
+          <li>
+            <CalendarClock aria-hidden="true" />
+            <span><strong>Finish-by targets</strong> for every reading.</span>
+          </li>
+          <li>
+            <Layers aria-hidden="true" />
+            <span>
+              <strong>Flashcards from your highlights</strong>, reviewed with spaced repetition,
+              so revision starts in week one, not week ten.
+            </span>
+          </li>
+          <li>
+            <Smartphone aria-hidden="true" />
+            <span><strong>Review on your Android phone</strong> between lectures.</span>
+          </li>
+        </ul>
+      </div>
+      <Shot
+        name="review"
+        alt="A flashcard review session with a question about the spacing effect."
+      />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="students-cta">
+    <div class="narrow cta">
+      <h2 id="students-cta">Free, with nothing to sign up for</h2>
+      <p class="lede">
+        No account, no subscription and no AI writing your notes for you. Your notebooks stay
+        on your own laptop.
+      </p>
+      <DownloadButtons align="center" />
+    </div>
+  </section>
+</Base>

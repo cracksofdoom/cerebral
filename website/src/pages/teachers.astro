@@ -1,0 +1,151 @@
+---
+import {
+  ClipboardList,
+  FilePen,
+  Image,
+  Layers,
+  NotebookPen,
+  ShieldCheck,
+  SquarePlay,
+  UserX,
+} from "@lucide/astro";
+import DownloadButtons from "../components/DownloadButtons.astro";
+import Shot from "../components/Shot.astro";
+import Base from "../layouts/Base.astro";
+import { href } from "../lib/site";
+---
+
+<Base
+  title="For teachers"
+  description="Gather readings, worksheets, diagrams and videos for each unit, annotate them, and keep your lesson notes beside them. No accounts, so no student data."
+  image="notebook"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">For teachers</p>
+        <h1>Every unit you teach, <mark class="mark--blue">ready to open</mark></h1>
+        <p class="lede">
+          Keep the readings, worksheets, diagrams and videos for each class in one notebook,
+          marked up the way you will teach them, with your lesson notes alongside.
+        </p>
+        <DownloadButtons />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--grouped" aria-labelledby="unit-title">
+    <div class="container feature">
+      <div class="feature__copy">
+        <p class="eyebrow">Planning</p>
+        <h2 id="unit-title">A notebook for each unit</h2>
+        <p class="lede">
+          Bring in the texts you assign, the worksheets you wrote in Word, scanned diagrams and
+          the videos you show in class. Annotate a reading once, and your highlights and margin
+          notes are there every year you teach it.
+        </p>
+        <ul class="checklist">
+          <li>
+            <FilePen aria-hidden="true" />
+            <span><strong>Word documents</strong> open as clean, readable pages.</span>
+          </li>
+          <li>
+            <Image aria-hidden="true" />
+            <span><strong>Diagrams and photos</strong> you can zoom into and annotate.</span>
+          </li>
+          <li>
+            <SquarePlay aria-hidden="true" />
+            <span><strong>Videos and YouTube links</strong>, with notes at the moments that matter.</span>
+          </li>
+        </ul>
+      </div>
+      <Shot
+        name="word"
+        alt="A Word document of seminar questions open in Cerebral, in a teaching notebook."
+      />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="lesson-title">
+    <div class="container feature feature--flip">
+      <div class="feature__copy">
+        <p class="eyebrow">Teaching</p>
+        <h2 id="lesson-title">Lesson notes next to their sources</h2>
+        <p class="lede">
+          Write lesson plans, question lists and checklists in notes pages. Send any highlight
+          to a page as a quote with its page number, so your plan points straight at the
+          passage you want to discuss.
+        </p>
+        <ul class="checklist">
+          <li>
+            <NotebookPen aria-hidden="true" />
+            <span><strong>Nested pages</strong> for a term's worth of lessons.</span>
+          </li>
+          <li>
+            <ClipboardList aria-hidden="true" />
+            <span><strong>Checklists</strong> for what to prepare and print.</span>
+          </li>
+          <li>
+            <Layers aria-hidden="true" />
+            <span>
+              <strong>Flashcards</strong> to keep your own subject knowledge fresh, or to try
+              out questions before you set them.
+            </span>
+          </li>
+        </ul>
+      </div>
+      <Shot
+        name="page"
+        alt="A notes page with headings, key ideas and a checklist, beside the notebook's sources."
+      />
+    </div>
+  </section>
+
+  <section class="section section--grouped" aria-labelledby="class-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Recommending it to your class</p>
+        <h2 id="class-title">Safe to suggest to students</h2>
+        <p class="lede">
+          Cerebral is free and has no accounts, so suggesting it doesn't hand anyone's details to
+          a company. Each student's notebooks stay on their own device.
+        </p>
+      </div>
+      <div class="grid grid--3">
+        <div class="card">
+          <span class="card__icon"><UserX aria-hidden="true" /></span>
+          <h3>No student data</h3>
+          <p>No sign-up, no email addresses, no analytics. There is nothing to collect.</p>
+        </div>
+        <div class="card">
+          <span class="card__icon"><ShieldCheck aria-hidden="true" /></span>
+          <h3>No AI shortcuts</h3>
+          <p>
+            Cerebral doesn't summarise or write anything. Students do the reading and the
+            remembering themselves.
+          </p>
+        </div>
+        <div class="card">
+          <span class="card__icon"><ClipboardList aria-hidden="true" /></span>
+          <h3>Easy for school IT</h3>
+          <p>
+            The Windows installer needs no administrator rights, and an MSI package is available
+            for managed computers. See <a href={href("/download")}>Download</a>.
+          </p>
+        </div>
+      </div>
+      <p class="small muted" style="margin-top: 1.5rem">
+        Cerebral is a personal app: notebooks aren't shared between people, and there is no
+        class roster or assignment feature.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="teachers-cta">
+    <div class="narrow cta">
+      <h2 id="teachers-cta">Set up next week's unit in Cerebral</h2>
+      <p class="lede">Free for Mac, Windows and Android.</p>
+      <DownloadButtons align="center" />
+    </div>
+  </section>
+</Base>

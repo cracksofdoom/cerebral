@@ -1,11 +1,13 @@
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 
-// Served from GitHub Pages at https://cracksofdoom.github.io/cerebral/. For a custom domain,
-// set SITE_URL (and BASE_PATH=/) in the deploy workflow.
+// Served from GitHub Pages at https://cracksofdoom.github.io/cerebral/. The deploy workflow
+// passes SITE_URL and BASE_PATH from Pages, which reports an empty path for a custom domain.
+const basePath = process.env.BASE_PATH;
+
 export default defineConfig({
-  site: process.env.SITE_URL ?? "https://cracksofdoom.github.io",
-  base: process.env.BASE_PATH ?? "/cerebral",
+  site: process.env.SITE_URL || "https://cracksofdoom.github.io",
+  base: basePath === undefined ? "/cerebral" : basePath || "/",
   trailingSlash: "ignore",
   integrations: [sitemap()],
   devToolbar: { enabled: false },

@@ -1,0 +1,221 @@
+---
+import { Download, Info, Laptop, Monitor, Smartphone } from "@lucide/astro";
+import Base from "../layouts/Base.astro";
+import { downloadUrl, formatSize, INSTALLERS, latestRelease } from "../lib/release";
+import { href, RELEASES_URL, REPO_URL } from "../lib/site";
+
+const release = await latestRelease;
+const published = release?.date.toLocaleDateString("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+/** The installer link, or the releases page before the first release exists. */
+function link(id: keyof typeof INSTALLERS): string {
+  return release ? downloadUrl(id) : RELEASES_URL;
+}
+
+function meta(id: keyof typeof INSTALLERS): string {
+  const size = formatSize(release?.sizes[id]);
+  return [INSTALLERS[id].requires, size].filter(Boolean).join(" · ");
+}
+---
+
+<Base
+  title="Download"
+  description="Download Cerebral for macOS, Windows and Android. Free, with no account to create."
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Download</p>
+        <h1>Get Cerebral</h1>
+        <p class="lede">
+          Free for Mac, Windows and Android phones. Install it, make a notebook and import
+          something you need to read.
+        </p>
+        <p class="small muted">
+          {
+            release ? (
+              <>
+                Version {release.version}, released {published}.{" "}
+                <a href={release.notesUrl}>What's new</a>
+              </>
+            ) : (
+              <>
+                The first release is on its way. Installers will appear on{" "}
+                <a href={RELEASES_URL}>GitHub releases</a> as soon as it is published.
+              </>
+            )
+          }
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--grouped" style="padding-top: 3rem" aria-label="Installers">
+    <div class="container platforms">
+      <article class="platform" id="mac" data-platform="mac">
+        <div class="platform__head">
+          <Laptop aria-hidden="true" />
+          <h2 style="font-size: var(--text-title-2)">Mac</h2>
+          <span class="platform__badge">Your system</span>
+        </div>
+        <p class="platform__meta">{meta("mac")}</p>
+        <a class="button button--prominent" href={link("mac")}>
+          <Download aria-hidden="true" />
+          Download for Mac
+        </a>
+        <ol class="steps">
+          <li><span>Open the downloaded <strong>.dmg</strong> file.</span></li>
+          <li><span>Drag <strong>Cerebral</strong> into the Applications folder.</span></li>
+          <li><span>Open Cerebral from Applications or Launchpad.</span></li>
+        </ol>
+      </article>
+
+      <article class="platform" id="windows" data-platform="windows">
+        <div class="platform__head">
+          <Monitor aria-hidden="true" />
+          <h2 style="font-size: var(--text-title-2)">Windows</h2>
+          <span class="platform__badge">Your system</span>
+        </div>
+        <p class="platform__meta">{meta("windows")}</p>
+        <a class="button button--prominent" href={link("windows")}>
+          <Download aria-hidden="true" />
+          Download for Windows
+        </a>
+        <ol class="steps">
+          <li><span>Run the downloaded <strong>setup.exe</strong>.</span></li>
+          <li>
+            <span>
+              Follow the installer. It installs for your account only, so it doesn't need
+              administrator rights.
+            </span>
+          </li>
+          <li><span>Open Cerebral from the Start menu.</span></li>
+        </ol>
+        <p class="small muted">
+          Installing on managed or school computers? Use the{" "}
+          <a href={link("windowsMsi")}>MSI package</a>.
+        </p>
+      </article>
+
+      <article class="platform" id="android" data-platform="android">
+        <div class="platform__head">
+          <Smartphone aria-hidden="true" />
+          <h2 style="font-size: var(--text-title-2)">Android</h2>
+          <span class="platform__badge">Your system</span>
+        </div>
+        <p class="platform__meta">{meta("android")}</p>
+        <a class="button button--prominent" href={link("android")}>
+          <Download aria-hidden="true" />
+          Download for Android
+        </a>
+        <ol class="steps">
+          <li><span>Open this page on your phone and download the <strong>.apk</strong>.</span></li>
+          <li>
+            <span>
+              Open the file. If Android asks, allow your browser to <strong>install unknown
+              apps</strong>.
+            </span>
+          </li>
+          <li><span>Tap <strong>Install</strong>, then open Cerebral.</span></li>
+        </ol>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="first-open-title">
+    <div class="narrow">
+      <div class="section-head">
+        <h2 id="first-open-title">If your computer asks before opening Cerebral</h2>
+        <p class="lede">
+          Cerebral is new and is not yet signed with paid Apple and Microsoft developer
+          certificates, so the first time you open it your system may ask you to confirm. You
+          only need to do this once.
+        </p>
+      </div>
+
+      <div class="grid" style="gap: 2.5rem">
+        <div class="grid" style="gap: 1rem">
+          <h3>On a Mac</h3>
+          <p class="muted">
+            If macOS says it can't check Cerebral for malicious software, or that it can't verify
+            the developer:
+          </p>
+          <ol class="steps">
+            <li><span>Click <strong>Done</strong> or <strong>OK</strong> to close the message.</span></li>
+            <li>
+              <span>
+                Open <strong>System Settings</strong>, choose <strong>Privacy &amp; Security</strong>{" "}
+                and scroll down to <strong>Security</strong>.
+              </span>
+            </li>
+            <li>
+              <span>
+                Next to the message about Cerebral, click <strong>Open Anyway</strong>, then
+                confirm with your password.
+              </span>
+            </li>
+          </ol>
+          <p class="small muted">
+            On macOS 13 and 14 you can instead Control-click Cerebral in Applications, choose{" "}
+            <strong>Open</strong>, then click <strong>Open</strong> again.
+          </p>
+        </div>
+
+        <div class="grid" style="gap: 1rem">
+          <h3>On Windows</h3>
+          <p class="muted">If a blue window says <em>Windows protected your PC</em>:</p>
+          <ol class="steps">
+            <li><span>Click <strong>More info</strong>.</span></li>
+            <li><span>Check that the app is Cerebral, then click <strong>Run anyway</strong>.</span></li>
+          </ol>
+          <p class="small muted">
+            Cerebral uses Microsoft Edge WebView2, which comes with Windows 11. On Windows 10 the
+            installer adds it if it is missing, which needs an internet connection.
+          </p>
+        </div>
+
+        <div class="grid" style="gap: 1rem">
+          <h3>On Android</h3>
+          <p class="muted">
+            Google Play Protect may say it doesn't recognise the app. Choose <strong>More
+            details</strong>, then <strong>Install anyway</strong>. Cerebral needs no special
+            permissions: it can't see your contacts, location, camera or microphone, and it
+            opens only the files you choose to import.
+          </p>
+        </div>
+      </div>
+
+      <div class="notice" style="margin-top: 2.5rem">
+        <Info aria-hidden="true" />
+        <p>
+          Not on iPhone or iPad yet, and there is no Linux download. You can build Cerebral
+          yourself from the <a href={REPO_URL}>source code</a>; the README explains how. Older
+          versions are on <a href={RELEASES_URL}>GitHub releases</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--grouped" aria-labelledby="next-title">
+    <div class="narrow cta">
+      <h2 id="next-title">Once it's installed</h2>
+      <p class="lede">
+        Make a notebook for a subject, import a PDF or a book, and highlight the first passage
+        that matters. The <a href={href("/features")}>features page</a> shows what else Cerebral
+        can do, and the <a href={href("/faq")}>FAQ</a> answers common questions.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<script is:inline>
+  // Point out the download for this system.
+  (() => {
+    const os = document.documentElement.dataset.os;
+    document.querySelector(`.platform[data-platform="${os}"]`)?.setAttribute("data-detected", "");
+  })();
+</script>
