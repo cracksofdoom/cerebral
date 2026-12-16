@@ -11,4 +11,8 @@ export default defineConfig({
   trailingSlash: "ignore",
   integrations: [sitemap()],
   devToolbar: { enabled: false },
+  server: {
+    host: '0.0.0.0',
+    port: 4321,
+  },
 });
