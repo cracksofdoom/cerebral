@@ -2,6 +2,7 @@
   "recommendations": [
     "tauri-apps.tauri-vscode",
     "rust-lang.rust-analyzer",
-    "DioxusLabs.dioxus"
+    "biomejs.biome",
+    "bradlc.vscode-tailwindcss"
   ]
 }
