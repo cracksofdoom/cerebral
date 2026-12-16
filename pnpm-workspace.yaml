@@ -1,3 +1,10 @@
+packages:
+  - website
+
 allowBuilds:
   core-js: false
   es5-ext: false
+
+minimumReleaseAgeExclude:
+  - '@lucide/astro@1.93.0'
+  - astro@7.5.2
