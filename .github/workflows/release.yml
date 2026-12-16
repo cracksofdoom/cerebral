@@ -1,0 +1,205 @@
+name: Release
+
+# Builds the installers and publishes a GitHub release when a version tag is pushed:
+#
+#   make release VERSION=0.2.0     # bumps the version, commits, tags v0.2.0 and pushes
+#
+# Each release carries the same file names, so the website can link to
+# https://github.com/cracksofdoom/cerebral/releases/latest/download/<name>:
+#
+#   Cerebral-macOS-universal.dmg     Apple silicon and Intel
+#   Cerebral-Windows-x64-setup.exe   per-user install, no administrator rights needed
+#   Cerebral-Windows-x64.msi         for managed and school PCs
+#   Cerebral-Android.apk             only when the Android signing secrets are set
+#
+# Signing is optional and comes from repository secrets (see docs/RELEASING.md). Without
+# them the macOS app is ad-hoc signed and the Windows installers are unsigned, so people
+# see a Gatekeeper or SmartScreen prompt the first time; the website explains both.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to (re)build, such as v0.1.0
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  draft:
+    name: Draft release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - name: Check that the tag matches package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::Tag $TAG does not match package.json version $version"
+            exit 1
+          fi
+      - name: Create the draft release
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --draft --verify-tag --title "Cerebral ${TAG#v}" --generate-notes
+          fi
+
+  macos:
+    name: macOS (universal)
+    needs: draft
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: pnpm install --frozen-lockfile
+      # Tauri signs and notarizes when these are set; empty values would make it try and fail,
+      # so only the ones that exist are exported.
+      - name: Use the Apple signing identity, if configured
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            if [ -n "${!name}" ]; then
+              echo "::add-mask::${!name}"
+              echo "$name=${!name}" >> "$GITHUB_ENV"
+            fi
+          done
+      - run: pnpm tauri build --target universal-apple-darwin --bundles app,dmg
+      - name: Upload to the release
+        run: |
+          mkdir -p out
+          cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg out/Cerebral-macOS-universal.dmg
+          gh release upload "$TAG" out/* --clobber
+
+  windows:
+    name: Windows (x64)
+    needs: draft
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm tauri build --bundles nsis
+      # The MSI needs the WiX toolset, which Tauri downloads; the .exe is what the website
+      # offers first, so a WiX problem shouldn't hold back the release.
+      - run: pnpm tauri build --bundles msi
+        continue-on-error: true
+      - name: Upload to the release
+        shell: bash
+        run: |
+          mkdir -p out
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe out/Cerebral-Windows-x64-setup.exe
+          for msi in src-tauri/target/release/bundle/msi/*.msi; do
+            [ -e "$msi" ] && cp "$msi" out/Cerebral-Windows-x64.msi
+          done
+          gh release upload "$TAG" out/* --clobber
+
+  android:
+    name: Android (arm64)
+    needs: draft
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+    steps:
+      - name: Skip without a signing key
+        if: env.ANDROID_KEYSTORE == ''
+        run: echo "::warning::ANDROID_KEYSTORE is not set, so no APK is published. See docs/RELEASING.md."
+      - uses: actions/checkout@v7
+        if: env.ANDROID_KEYSTORE != ''
+        with:
+          ref: ${{ env.TAG }}
+      - uses: pnpm/action-setup@v6
+        if: env.ANDROID_KEYSTORE != ''
+      - uses: actions/setup-node@v7
+        if: env.ANDROID_KEYSTORE != ''
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/setup-java@v6
+        if: env.ANDROID_KEYSTORE != ''
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v4
+        if: env.ANDROID_KEYSTORE != ''
+      - name: Install the NDK
+        if: env.ANDROID_KEYSTORE != ''
+        run: |
+          sdkmanager --install "ndk;29.0.14033849"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/29.0.14033849" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+        if: env.ANDROID_KEYSTORE != ''
+        with:
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        if: env.ANDROID_KEYSTORE != ''
+        with:
+          workspaces: src-tauri
+      - run: pnpm install --frozen-lockfile
+        if: env.ANDROID_KEYSTORE != ''
+      - name: Write the signing configuration
+        if: env.ANDROID_KEYSTORE != ''
+        run: |
+          echo "$ANDROID_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "password=$ANDROID_KEYSTORE_PASSWORD"
+            echo "keyAlias=$ANDROID_KEY_ALIAS"
+          } > src-tauri/gen/android/keystore.properties
+      - run: pnpm tauri android build --apk --target aarch64
+        if: env.ANDROID_KEYSTORE != ''
+      - name: Upload to the release
+        if: env.ANDROID_KEYSTORE != ''
+        run: |
+          mkdir -p out
+          apk=$(find src-tauri/gen/android/app/build/outputs/apk -name '*-release.apk' | head -n 1)
+          cp "$apk" out/Cerebral-Android.apk
+          gh release upload "$TAG" out/* --clobber --repo "$GITHUB_REPOSITORY"
+
+  publish:
+    name: Publish release
+    needs: [macos, windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release edit "$TAG" --draft=false --latest --repo "$GITHUB_REPOSITORY"

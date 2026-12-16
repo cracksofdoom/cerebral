@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Cerebral's app icon: an open book with one passage highlighted.
+       Regenerate every platform's icons with `pnpm tauri icon app-icon.svg`. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b63a8"/>
+      <stop offset="1" stop-color="#173f72"/>
+    </linearGradient>
+    <linearGradient id="page-left" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fbfaf7"/>
+      <stop offset="1" stop-color="#ece8e1"/>
+    </linearGradient>
+    <linearGradient id="page-right" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ece8e1"/>
+      <stop offset="1" stop-color="#fbfaf7"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#tile)"/>
+  <!-- Pages -->
+  <path d="M504 382 C434 338 338 326 252 342 L252 712 C338 698 434 708 504 752 Z" fill="url(#page-left)"/>
+  <path d="M520 382 C590 338 686 326 772 342 L772 712 C686 698 590 708 520 752 Z" fill="url(#page-right)"/>
+  <!-- Lines of text -->
+  <g stroke="#b9b2a7" stroke-width="20" stroke-linecap="round" fill="none">
+    <path d="M304 420 L452 432"/>
+    <path d="M304 482 L452 494"/>
+    <path d="M304 544 L452 556"/>
+    <path d="M304 606 L410 614"/>
+    <path d="M572 432 L720 420"/>
+    <path d="M572 618 L720 606"/>
+  </g>
+  <!-- The highlighted passage -->
+  <path d="M556 474 L736 460 L740 518 L560 532 Z" fill="#f6c945"/>
+  <g stroke="#7a6326" stroke-width="20" stroke-linecap="round" fill="none">
+    <path d="M572 494 L720 482"/>
+  </g>
+  <g stroke="#b9b2a7" stroke-width="20" stroke-linecap="round" fill="none">
+    <path d="M572 556 L690 546"/>
+  </g>
+</svg>
