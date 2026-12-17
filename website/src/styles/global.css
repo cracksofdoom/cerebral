@@ -480,7 +480,7 @@ mark,
   width: min(100%, 19rem);
   padding: 0.6rem;
   border-radius: 2.75rem;
-  background: #1b1917;
+  background: var(--phone-frame);
   box-shadow: var(--frame-shadow);
 }
 
