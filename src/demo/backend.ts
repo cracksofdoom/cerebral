@@ -143,6 +143,25 @@ const sources: Source[] = [
     progress: 1,
     completedAt: now - 2 * DAY,
   }),
+  ...[
+    ["working-memory", "Working memory model", "working-memory-model.svg", 6_900],
+    ["leitner", "Leitner boxes", "leitner-boxes.svg", 5_200],
+    ["encoding", "Encoding, storage and retrieval", "encoding-storage-retrieval.svg", 4_800],
+    ["week-plan", "Study plan, week 6", "week-6-plan.svg", 5_600],
+    ["serial", "Serial position curve", "serial-position-curve.svg", 3_900],
+    ["whiteboard", "Whiteboard: levels of processing", "levels-of-processing.svg", 3_300],
+  ].map(([id, title, file, size], i) =>
+    source({
+      id: String(id),
+      notebookId: "psych",
+      kind: "image",
+      title: String(title),
+      filePath: `/demo/${file}`,
+      sizeBytes: Number(size),
+      progress: 1,
+      createdAt: now - (i + 1) * DAY,
+    }),
+  ),
   source({
     id: "seminar",
     notebookId: "psych",
@@ -237,6 +256,26 @@ const highlights: Highlight[] = HIGHLIGHTS.map((h, i) => ({
   sourceTitle: "The Science of Learning",
   sourceKind: "markdown",
 }));
+
+// Notes on whole images.
+highlights.push(
+  ...[
+    ["curve", "Forgetting curve with spaced reviews", "Each review resets the curve higher."],
+    ["leitner", "Leitner boxes", "Box 1 daily is how Cerebral treats a card you forgot."],
+    ["leitner", "Leitner boxes", "Compare with the FSRS intervals in the app."],
+  ].map(([sourceId, sourceTitle, note], i) => ({
+    id: `img-note-${i}`,
+    sourceId: String(sourceId),
+    anchor: { type: "note" } as const,
+    quote: "",
+    note: String(note),
+    color: "yellow" as const,
+    createdAt: now - (i + 2) * DAY,
+    updatedAt: now - (i + 2) * DAY,
+    sourceTitle: String(sourceTitle),
+    sourceKind: "image" as const,
+  })),
+);
 
 function card(partial: Partial<Flashcard> & Pick<Flashcard, "front" | "back">): Flashcard {
   return {
@@ -570,6 +609,8 @@ const handlers: Record<string, (args: Args) => unknown> = {
     return counter;
   },
   "plugin:event|unlisten": () => null,
+  "plugin:opener|open_path": () => null,
+  "plugin:opener|reveal_item_in_dir": () => null,
   "plugin:window|set_fullscreen": () => null,
   "plugin:window|set_theme": () => null,
   "plugin:window|start_dragging": () => null,

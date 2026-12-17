@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 760" width="1000" height="760" role="img" aria-labelledby="t">
+  <title id="t">Working memory model</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #292524; }
+    .h { font-size: 32px; font-weight: 700; fill: #1c1917; }
+    .sub { font-size: 18px; fill: #78716c; }
+    .name { font-size: 23px; font-weight: 650; }
+    .note { font-size: 16px; fill: #57534e; }
+  </style>
+  <rect width="1000" height="760" fill="#fafaf9"/>
+  <text x="60" y="80" class="h">Working memory</text>
+  <text x="60" y="112" class="sub">After Baddeley and Hitch (1974), with the episodic buffer (2000)</text>
+  <rect x="330" y="160" width="340" height="120" rx="20" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text x="500" y="212" text-anchor="middle" class="name">Central executive</text>
+  <text x="500" y="244" text-anchor="middle" class="note">Directs attention, switches tasks</text>
+  <rect x="60" y="370" width="270" height="130" rx="20" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+  <text x="195" y="420" text-anchor="middle" class="name">Visuospatial</text>
+  <text x="195" y="448" text-anchor="middle" class="name">sketchpad</text>
+  <text x="195" y="478" text-anchor="middle" class="note">Images, layout, position</text>
+  <rect x="365" y="370" width="270" height="130" rx="20" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/>
+  <text x="500" y="420" text-anchor="middle" class="name">Episodic</text>
+  <text x="500" y="448" text-anchor="middle" class="name">buffer</text>
+  <text x="500" y="478" text-anchor="middle" class="note">Binds it into scenes</text>
+  <rect x="670" y="370" width="270" height="130" rx="20" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/>
+  <text x="805" y="420" text-anchor="middle" class="name">Phonological</text>
+  <text x="805" y="448" text-anchor="middle" class="name">loop</text>
+  <text x="805" y="478" text-anchor="middle" class="note">Inner voice, rehearsal</text>
+  <g stroke="#a8a29e" stroke-width="2.5" fill="none">
+    <path d="M420,280 L195,370"/><path d="M500,280 L500,370"/><path d="M580,280 L805,370"/>
+  </g>
+  <rect x="60" y="590" width="880" height="100" rx="20" fill="#f5f5f4" stroke="#d6d3d1" stroke-width="2"/>
+  <text x="500" y="634" text-anchor="middle" class="name">Long-term memory</text>
+  <text x="500" y="664" text-anchor="middle" class="note">Visual semantics · Episodic long-term memory · Language</text>
+  <g stroke="#a8a29e" stroke-width="2.5" stroke-dasharray="6 6" fill="none">
+    <path d="M195,500 L195,590"/><path d="M500,500 L500,590"/><path d="M805,500 L805,590"/>
+  </g>
+</svg>

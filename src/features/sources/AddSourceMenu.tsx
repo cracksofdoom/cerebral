@@ -10,6 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { galleryPath, IMAGE_EXTENSIONS } from "@/features/gallery/images";
 import { errorMessage } from "@/lib/api";
 import { isMobilePlatform } from "@/lib/platform";
 import { LinkDialog } from "./LinkDialog";
@@ -22,14 +23,7 @@ const EXTENSIONS = [
   "md",
   "markdown",
   "docx",
-  "png",
-  "jpg",
-  "jpeg",
-  "gif",
-  "webp",
-  "avif",
-  "bmp",
-  "svg",
+  ...IMAGE_EXTENSIONS,
   "mp4",
   "m4v",
   "mov",
@@ -43,33 +37,21 @@ const EXTENSIONS = [
   "flac",
 ];
 
-/** Picks files and imports them; returns a handler suitable for any button. */
-export function useImportFiles(notebookId: string) {
+interface ImportOptions {
+  /** Images only, for the gallery: the picker shows images, and results open there. */
+  images?: boolean;
+}
+
+/** Imports files by path, reporting progress and the outcome as toasts. */
+export function useImportPaths(notebookId: string, { images = false }: ImportOptions = {}) {
   const importSources = useImportSources();
   const navigate = useNavigate();
 
-  return async () => {
-    let picked: string | string[] | null;
-    try {
-      picked = await openDialog({
-        multiple: true,
-        directory: false,
-        title: "Import into notebook",
-        // Android pickers filter by MIME type and mishandle many extensions; the backend
-        // identifies files by content anyway.
-        filters: isMobilePlatform
-          ? undefined
-          : [{ name: "Documents, images and media", extensions: EXTENSIONS }],
-      });
-    } catch (error) {
-      toast.error(errorMessage(error));
-      return;
-    }
-    const paths = Array.isArray(picked) ? picked : picked ? [picked] : [];
+  return (paths: string[]) => {
     if (!paths.length) return;
-
+    const noun = images ? "images" : "files";
     const id = toast.loading(
-      paths.length === 1 ? "Importing…" : `Importing ${paths.length} files…`,
+      paths.length === 1 ? "Importing…" : `Importing ${paths.length} ${noun}…`,
     );
     importSources.mutate(
       { notebookId, paths },
@@ -80,14 +62,19 @@ export function useImportFiles(notebookId: string) {
             toast.success(
               imported.length === 1 && first
                 ? `Added “${first.title}”`
-                : `Added ${imported.length} sources`,
+                : `Added ${imported.length} ${images ? "images" : "sources"}`,
               {
                 id,
                 action:
                   imported.length === 1 && first
                     ? {
                         label: "Open",
-                        onClick: () => navigate(`/notebooks/${notebookId}/sources/${first.id}`),
+                        onClick: () =>
+                          navigate(
+                            first.kind === "image"
+                              ? galleryPath(notebookId, first.id)
+                              : `/notebooks/${notebookId}/sources/${first.id}`,
+                          ),
                       }
                     : undefined,
               },
@@ -100,6 +87,33 @@ export function useImportFiles(notebookId: string) {
         onError: () => toast.dismiss(id),
       },
     );
+  };
+}
+
+/** Picks files and imports them; returns a handler suitable for any button. */
+export function useImportFiles(notebookId: string, { images = false }: ImportOptions = {}) {
+  const importPaths = useImportPaths(notebookId, { images });
+
+  return async () => {
+    let picked: string | string[] | null;
+    try {
+      picked = await openDialog({
+        multiple: true,
+        directory: false,
+        title: images ? "Add images to notebook" : "Import into notebook",
+        // Android pickers filter by MIME type and mishandle many extensions; the backend
+        // identifies files by content anyway.
+        filters: isMobilePlatform
+          ? undefined
+          : images
+            ? [{ name: "Images", extensions: IMAGE_EXTENSIONS }]
+            : [{ name: "Documents, images and media", extensions: EXTENSIONS }],
+      });
+    } catch (error) {
+      toast.error(errorMessage(error));
+      return;
+    }
+    importPaths(Array.isArray(picked) ? picked : picked ? [picked] : []);
   };
 }
 

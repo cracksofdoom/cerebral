@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 1060" width="680" height="1060" role="img" aria-labelledby="t">
+  <title id="t">Study plan, week 6</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #292524; }
+    .h { font-size: 34px; font-weight: 700; fill: #1c1917; }
+    .day { font-size: 18px; font-weight: 700; fill: #78716c; letter-spacing: 1px; }
+    .task { font-size: 20px; }
+    .tag { font-size: 14px; font-weight: 650; }
+  </style>
+  <rect width="680" height="1060" fill="#fffdf7"/>
+  <text x="56" y="86" class="h">Study plan, week 6</text>
+  <line x1="56" y1="112" x2="624" y2="112" stroke="#e7e5e4" stroke-width="2"/>
+  <g>
+    <text x="56" y="170" class="day">MON</text>
+    <text x="150" y="170" class="task">Read chapter 6, sections 1 to 3</text>
+    <rect x="150" y="184" width="70" height="26" rx="13" fill="#dbeafe"/><text x="185" y="202" text-anchor="middle" class="tag" fill="#1d4ed8">Read</text>
+  </g>
+  <g>
+    <text x="56" y="290" class="day">TUE</text>
+    <text x="150" y="290" class="task">Flashcards from Monday's notes</text>
+    <rect x="150" y="304" width="96" height="26" rx="13" fill="#dcfce7"/><text x="198" y="322" text-anchor="middle" class="tag" fill="#15803d">Practise</text>
+  </g>
+  <g>
+    <text x="56" y="410" class="day">WED</text>
+    <text x="150" y="410" class="task">Lecture 6 slides, then a summary</text>
+    <text x="150" y="440" class="task">without looking</text>
+    <rect x="150" y="454" width="70" height="26" rx="13" fill="#dbeafe"/><text x="185" y="472" text-anchor="middle" class="tag" fill="#1d4ed8">Read</text>
+  </g>
+  <g>
+    <text x="56" y="560" class="day">THU</text>
+    <text x="150" y="560" class="task">Review due cards (about 20)</text>
+    <rect x="150" y="574" width="96" height="26" rx="13" fill="#dcfce7"/><text x="198" y="592" text-anchor="middle" class="tag" fill="#15803d">Practise</text>
+  </g>
+  <g>
+    <text x="56" y="680" class="day">FRI</text>
+    <text x="150" y="680" class="task">Two seminar questions, written</text>
+    <text x="150" y="710" class="task">answers</text>
+    <rect x="150" y="724" width="80" height="26" rx="13" fill="#fef3c7"/><text x="190" y="742" text-anchor="middle" class="tag" fill="#b45309">Write</text>
+  </g>
+  <g>
+    <text x="56" y="830" class="day">SAT</text>
+    <text x="150" y="830" class="task">Past paper, question 3, timed</text>
+    <rect x="150" y="844" width="70" height="26" rx="13" fill="#fee2e2"/><text x="185" y="862" text-anchor="middle" class="tag" fill="#b91c1c">Test</text>
+  </g>
+  <g>
+    <text x="56" y="950" class="day">SUN</text>
+    <text x="150" y="950" class="task">Rest</text>
+  </g>
+</svg>

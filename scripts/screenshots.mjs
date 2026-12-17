@@ -42,10 +42,13 @@ const SHOTS = [
     },
   },
   {
+    // With the table of contents open beside the slides.
     name: "pdf",
     path: "/notebooks/psych/sources/lecture",
     prepare: async (page) => {
       await page.locator(".react-pdf__Page__canvas").first().waitFor({ timeout: 15_000 });
+      await page.keyboard.press("c");
+      await page.getByRole("navigation", { name: "Table of contents" }).waitFor();
     },
   },
   {
@@ -59,6 +62,15 @@ const SHOTS = [
   },
   { name: "word", path: "/notebooks/psych/sources/seminar" },
   { name: "image", path: "/notebooks/psych/sources/curve" },
+  {
+    name: "gallery",
+    path: "/notebooks/psych/images",
+    prepare: async (page) => {
+      await page.waitForFunction(() =>
+        [...document.images].every((image) => image.complete && image.naturalWidth > 0),
+      );
+    },
+  },
   { name: "page", path: "/notebooks/psych/pages/summary" },
   {
     name: "review",

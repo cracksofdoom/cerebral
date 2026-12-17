@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { FlashcardDialog, type FlashcardDraft } from "@/features/flashcards/FlashcardDialog";
+import { galleryPath } from "@/features/gallery/images";
 import { GoalBadge } from "@/features/goals/GoalBadge";
 import { useGoalStatuses } from "@/features/goals/queries";
 import { HighlightsPanel, type NoteTarget } from "@/features/highlights/HighlightsPanel";
@@ -318,8 +319,14 @@ function ReaderScreen({ source }: { source: Source }) {
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label="Back to notebook"
-                  onClick={() => navigate(`/notebooks/${source.notebookId}`)}
+                  aria-label={source.kind === "image" ? "Back to images" : "Back to notebook"}
+                  onClick={() =>
+                    navigate(
+                      source.kind === "image"
+                        ? galleryPath(source.notebookId)
+                        : `/notebooks/${source.notebookId}`,
+                    )
+                  }
                 >
                   <ChevronLeft />
                 </Button>

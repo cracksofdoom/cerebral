@@ -42,6 +42,12 @@ export const router = createBrowserRouter([
             }),
           },
           {
+            path: "images",
+            lazy: async () => ({
+              Component: (await import("@/features/gallery/GalleryPage")).GalleryPage,
+            }),
+          },
+          {
             path: "cards",
             lazy: async () => ({
               Component: (await import("@/features/flashcards/CardsPage")).CardsPage,

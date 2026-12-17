@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" role="img" aria-labelledby="t">
+  <title id="t">Levels of processing</title>
+  <style>
+    text { font-family: "Marker Felt", "Comic Sans MS", "Segoe Print", -apple-system, sans-serif; fill: #1e3a8a; }
+    .h { font-size: 40px; font-weight: 700; }
+    .row { font-size: 26px; }
+    .q { font-size: 20px; fill: #475569; }
+  </style>
+  <rect width="960" height="720" fill="#f8fafc"/>
+  <rect x="24" y="24" width="912" height="672" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="6"/>
+  <text x="80" y="110" class="h">Levels of processing</text>
+  <path d="M80,128 C240,140 420,122 560,132" fill="none" stroke="#1e3a8a" stroke-width="3"/>
+  <text x="90" y="210" class="row">Shallow: structural</text>
+  <text x="120" y="248" class="q">"Is the word in capital letters?"</text>
+  <text x="90" y="340" class="row" fill="#9a3412">Middle: phonemic</text>
+  <text x="120" y="378" class="q">"Does it rhyme with weight?"</text>
+  <text x="90" y="470" class="row" fill="#166534">Deep: semantic</text>
+  <text x="120" y="508" class="q">"Does it fit: the ___ met a friend"</text>
+  <path d="M800,200 L800,520" stroke="#166534" stroke-width="5" fill="none"/>
+  <path d="M784,500 L800,530 L816,500" stroke="#166534" stroke-width="5" fill="none"/>
+  <text x="742" y="190" class="q" fill="#166534">recall</text>
+  <text x="742" y="568" class="row" fill="#166534">better!</text>
+  <text x="90" y="626" class="q">Craik and Lockhart, 1972. Meaning sticks.</text>
+</svg>

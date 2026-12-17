@@ -1,5 +1,6 @@
 import { NavLink } from "react-router";
 import { Skeleton } from "@/components/ui/skeleton";
+import { isImage } from "@/features/gallery/images";
 import { GoalBadge } from "@/features/goals/GoalBadge";
 import { useGoalStatuses } from "@/features/goals/queries";
 import type { Source } from "@/lib/api";
@@ -27,8 +28,10 @@ interface SourceListProps {
   comfortable?: boolean;
 }
 
+/** A notebook's sources to read and watch. Its images have their own gallery. */
 export function SourceList({ notebookId, comfortable = false }: SourceListProps) {
-  const { data: sources, isPending } = useSources(notebookId);
+  const { data: all, isPending } = useSources(notebookId);
+  const sources = all?.filter((source) => !isImage(source));
   const { data: goals } = useGoalStatuses(notebookId);
   const goalFor = (source: Source) => goals?.find((g) => g.sourceId === source.id);
 

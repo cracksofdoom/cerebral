@@ -9,7 +9,7 @@ import {
   FileText,
   Flame,
   Highlighter,
-  Image,
+  Images,
   Keyboard,
   Layers,
   Lock,
@@ -19,6 +19,7 @@ import {
   Quote,
   Repeat,
   SquarePlay,
+  TableOfContents,
   Target,
   Timer,
 } from "@lucide/astro";
@@ -35,6 +36,8 @@ const shortcuts = [
   { action: "Show or hide the sidebar", mac: "⌃⌘S", windows: "Ctrl+\\" },
   { action: "Focus mode", mac: "⇧⌘F or F", windows: "F11 or F" },
   { action: "Highlights and notes panel", mac: "⌥⌘I or N", windows: "N" },
+  { action: "PDF contents and page thumbnails", mac: "C", windows: "C" },
+  { action: "Go to a page in a PDF", mac: "⌥⌘G", windows: "Ctrl+G" },
   { action: "Bigger and smaller text", mac: "⌘= and ⌘-", windows: "Ctrl+= and Ctrl+-" },
   { action: "Today and Review", mac: "⌘1 and ⌘2", windows: "Ctrl+1 and Ctrl+2" },
 ];
@@ -78,8 +81,11 @@ const shortcuts = [
             <span><strong>Word documents</strong>, text and Markdown notes.</span>
           </li>
           <li>
-            <Image aria-hidden="true" />
-            <span><strong>Images</strong>: diagrams, scans and photos of the whiteboard.</span>
+            <Images aria-hidden="true" />
+            <span>
+              <strong>An image gallery</strong> for diagrams, scans and photos of the whiteboard,
+              side by side.
+            </span>
           </li>
           <li>
             <FilePlay aria-hidden="true" />
@@ -97,7 +103,7 @@ const shortcuts = [
       </div>
       <Shot
         name="notebook"
-        alt="A Cognitive Psychology notebook with its sources and notes in the sidebar, a reading target and recent highlights."
+        alt="A Cognitive Psychology notebook with its sources and notes in the sidebar, a strip of its images, a reading target and recent highlights."
       />
     </div>
   </section>
@@ -120,6 +126,13 @@ const shortcuts = [
               </span>
             </li>
             <li>
+              <TableOfContents aria-hidden="true" />
+              <span>
+                <strong>Contents and page thumbnails</strong> beside a PDF. Jump to a chapter or a
+                page, and see which pages you have highlighted.
+              </span>
+            </li>
+            <li>
               <Expand aria-hidden="true" />
               <span>
                 <strong>Focus mode</strong> fills the screen with the text and hides everything
@@ -137,7 +150,7 @@ const shortcuts = [
         </div>
         <Shot
           name="pdf"
-          alt="Lecture slides open as a PDF in Cerebral, with highlights on the slide and the notes panel beside it."
+          alt="Lecture slides open as a PDF in Cerebral, with the table of contents on the left and the notes panel on the right."
         />
       </div>
       <div class="shots-2">
@@ -151,11 +164,13 @@ const shortcuts = [
         </div>
         <div>
           <Shot
-            name="image"
-            alt="A chart of the forgetting curve opened as an image, with zoom controls."
+            name="gallery"
+            alt="A notebook's image gallery: diagrams of memory models, a study plan and a whiteboard photo, packed in columns."
             sizes="(min-width: 72rem) 36rem, 100vw"
           />
-          <p class="shot-caption">Zoom into diagrams and write notes about them.</p>
+          <p class="shot-caption">
+            Every image in a notebook, side by side. Open one to step through them all.
+          </p>
         </div>
       </div>
     </div>

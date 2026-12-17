@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" width="1200" height="480" role="img" aria-labelledby="t">
+  <title id="t">Encoding, storage and retrieval</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #292524; }
+    .h { font-size: 30px; font-weight: 700; fill: #1c1917; }
+    .stage { font-size: 26px; font-weight: 650; }
+    .note { font-size: 17px; fill: #57534e; }
+    .arrow { font-size: 16px; fill: #2563eb; font-weight: 600; }
+  </style>
+  <rect width="1200" height="480" fill="#fafaf9"/>
+  <text x="60" y="72" class="h">Three stages of memory</text>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <g>
+    <rect x="60" y="140" width="300" height="200" rx="22" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+    <text x="90" y="196" class="stage">Encoding</text>
+    <text x="90" y="236" class="note">Turning what you see and</text>
+    <text x="90" y="262" class="note">hear into a memory trace.</text>
+    <text x="90" y="306" class="note">Deeper meaning, stronger trace.</text>
+  </g>
+  <g>
+    <rect x="450" y="140" width="300" height="200" rx="22" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/>
+    <text x="480" y="196" class="stage">Storage</text>
+    <text x="480" y="236" class="note">Keeping the trace over time.</text>
+    <text x="480" y="262" class="note">Sleep consolidates it.</text>
+    <text x="480" y="306" class="note">Unused traces fade.</text>
+  </g>
+  <g>
+    <rect x="840" y="140" width="300" height="200" rx="22" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/>
+    <text x="870" y="196" class="stage">Retrieval</text>
+    <text x="870" y="236" class="note">Bringing it back when needed.</text>
+    <text x="870" y="262" class="note">Each successful recall</text>
+    <text x="870" y="288" class="note">makes the next one easier.</text>
+  </g>
+  <line x1="365" y1="240" x2="444" y2="240" stroke="#2563eb" stroke-width="3" marker-end="url(#a)"/>
+  <line x1="755" y1="240" x2="834" y2="240" stroke="#2563eb" stroke-width="3" marker-end="url(#a)"/>
+  <path d="M990,346 C990,430 210,430 210,350" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="7 7" marker-end="url(#a)"/>
+  <text x="600" y="446" text-anchor="middle" class="arrow">Practising retrieval strengthens encoding</text>
+</svg>

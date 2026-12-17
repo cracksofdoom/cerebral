@@ -1,7 +1,10 @@
 import {
   ChevronLeft,
+  ChevronRight,
   FileUp,
   Highlighter,
+  ImagePlus,
+  Images,
   Layers,
   Link2,
   Pencil,
@@ -12,6 +15,7 @@ import { type ReactNode, useState } from "react";
 import { Link } from "react-router";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
+import { galleryPath, isImage, learnShape, useImageShapes } from "@/features/gallery/images";
 import { GoalBadge } from "@/features/goals/GoalBadge";
 import { useGoalStatuses } from "@/features/goals/queries";
 import { HIGHLIGHT_SWATCH } from "@/features/highlights/colors";
@@ -26,6 +30,7 @@ import { SourceList } from "@/features/sources/SourceList";
 import { useIsMobile } from "@/hooks/use-media-query";
 import { formatPercent, formatRelative } from "@/lib/format";
 import { SCREEN } from "@/lib/layout";
+import { fileUrl } from "@/lib/platform";
 import { cn } from "@/lib/utils";
 import { notebookColor } from "./appearance";
 import { NamedIcon } from "./icons";
@@ -55,14 +60,21 @@ function Section({
 
 function GetStarted({ notebookId }: { notebookId: string }) {
   const importFiles = useImportFiles(notebookId);
+  const addImages = useImportFiles(notebookId, { images: true });
   const newPage = useNewPage(notebookId);
   const [linkOpen, setLinkOpen] = useState(false);
   const options = [
     {
       icon: FileUp,
       title: "Import files",
-      text: "PDFs, EPUB books, text or Markdown notes, lecture videos and audio.",
+      text: "PDFs, EPUB books, Word documents, text notes, lecture videos and audio.",
       onClick: importFiles,
+    },
+    {
+      icon: ImagePlus,
+      title: "Add images",
+      text: "Diagrams, slides and whiteboard photos, gathered in a gallery.",
+      onClick: addImages,
     },
     {
       icon: Link2,
@@ -78,7 +90,7 @@ function GetStarted({ notebookId }: { notebookId: string }) {
     },
   ];
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid gap-3 sm:grid-cols-2 @4xl:grid-cols-4">
       {options.map(({ icon: Icon, title, text, onClick }) => (
         <button
           key={title}
@@ -126,6 +138,55 @@ function ReadingTargets({ notebookId }: { notebookId: string }) {
             </li>
           ) : null,
         )}
+      </ul>
+    </Section>
+  );
+}
+
+/** The newest images, a step into the gallery. */
+function ImagesPreview({ notebookId }: { notebookId: string }) {
+  const { data: sources } = useSources(notebookId);
+  const shapeOf = useImageShapes();
+  const images = sources?.filter(isImage) ?? [];
+  if (!images.length) return null;
+
+  return (
+    <Section
+      title="Images"
+      action={
+        <Button asChild variant="ghost" size="sm" className="-mr-2 text-muted-foreground">
+          <Link to={galleryPath(notebookId)}>
+            {images.length > 1 ? `All ${images.length}` : "Open gallery"}
+            <ChevronRight />
+          </Link>
+        </Button>
+      }
+    >
+      <ul className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 md:-mx-6 md:px-6">
+        {images.slice(0, 12).map((image) => (
+          <li key={image.id} className="shrink-0">
+            <Link
+              to={galleryPath(notebookId, image.id)}
+              state={{ viewer: true }}
+              className="relative block h-28 overflow-hidden rounded-lg bg-muted ring-offset-2 ring-offset-background outline-none after:pointer-events-none after:absolute after:inset-0 after:rounded-lg after:ring-1 after:ring-foreground/8 after:ring-inset focus-visible:ring-2 focus-visible:ring-ring md:h-32"
+              style={{
+                aspectRatio: String(Math.min(2.5, Math.max(0.6, 1 / (shapeOf(image.id) ?? 0.75)))),
+              }}
+            >
+              {image.filePath && (
+                <img
+                  src={fileUrl(image.filePath)}
+                  alt={image.title}
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                  onLoad={(event) => learnShape(image.id, event.currentTarget)}
+                  className="size-full object-cover"
+                />
+              )}
+            </Link>
+          </li>
+        ))}
       </ul>
     </Section>
   );
@@ -183,6 +244,7 @@ export function NotebookOverview() {
   if (!notebook) return null;
 
   const empty = sources?.length === 0 && pages?.length === 0;
+  const documents = sources?.filter((source) => !isImage(source));
   const color = notebookColor(notebook.color);
 
   return (
@@ -236,6 +298,11 @@ export function NotebookOverview() {
               <Button variant="outline" size="sm" onClick={() => newPage()}>
                 <Pencil /> New note
               </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link to={galleryPath(notebookId)}>
+                  <Images /> Images
+                </Link>
+              </Button>
               <Button asChild size="sm" variant={notebook.dueCards ? "default" : "outline"}>
                 <Link
                   to={
@@ -261,7 +328,7 @@ export function NotebookOverview() {
             {isMobile && (
               <>
                 <Section title="Sources" action={<AddSourceMenu notebookId={notebookId} />}>
-                  {sources?.length ? (
+                  {documents?.length ? (
                     <div className="rounded-xl border bg-card p-1">
                       <SourceList notebookId={notebookId} comfortable />
                     </div>
@@ -292,6 +359,7 @@ export function NotebookOverview() {
                 </Section>
               </>
             )}
+            <ImagesPreview notebookId={notebookId} />
             <ReadingTargets notebookId={notebookId} />
             <RecentHighlights notebookId={notebookId} />
             {!isMobile && highlights?.length === 0 && (

@@ -13,6 +13,15 @@
     "core:window:allow-internal-toggle-maximize",
     "opener:allow-open-url",
     "opener:allow-default-urls",
+    "opener:allow-reveal-item-in-dir",
+    {
+      "identifier": "opener:allow-open-path",
+      "allow": [
+        {
+          "path": "$APPDATA/library/**"
+        }
+      ]
+    },
     "dialog:allow-open",
     "log:default"
   ]

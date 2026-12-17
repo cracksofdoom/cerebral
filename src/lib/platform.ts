@@ -8,6 +8,7 @@ export const isAndroid = /Android/i.test(userAgent);
 export const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
 export const isMobilePlatform = isAndroid || isIOS;
 export const isMac = /Mac OS X/i.test(userAgent) && !isIOS;
+export const isWindows = /Windows/i.test(userAgent);
 
 /** A URL the webview can load for a file in the app's library (via the asset protocol). */
 export function fileUrl(path: string): string {

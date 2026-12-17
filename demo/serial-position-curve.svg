@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" role="img" aria-labelledby="t">
+  <title id="t">Serial position curve</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #44403c; }
+    .h { font-size: 32px; font-weight: 700; fill: #1c1917; }
+    .tick { font-size: 15px; fill: #78716c; }
+    .label { font-size: 18px; font-weight: 650; fill: #2563eb; }
+  </style>
+  <rect width="800" height="800" fill="#ffffff"/>
+  <text x="80" y="88" class="h">Serial position curve</text>
+  <text x="80" y="122" class="tick" font-size="17">Recall of a 15-word list, by position in the list</text>
+  <g stroke="#e7e5e4">
+    <line x1="110" y1="200" x2="730" y2="200"/><line x1="110" y1="320" x2="730" y2="320"/><line x1="110" y1="440" x2="730" y2="440"/><line x1="110" y1="560" x2="730" y2="560"/>
+  </g>
+  <line x1="110" y1="680" x2="730" y2="680" stroke="#a8a29e" stroke-width="1.5"/>
+  <text x="96" y="205" text-anchor="end" class="tick">100%</text><text x="96" y="325" text-anchor="end" class="tick">75%</text><text x="96" y="445" text-anchor="end" class="tick">50%</text><text x="96" y="565" text-anchor="end" class="tick">25%</text><text x="96" y="685" text-anchor="end" class="tick">0%</text>
+  <text x="130" y="706" text-anchor="middle" class="tick">1</text><text x="420" y="706" text-anchor="middle" class="tick">8</text><text x="710" y="706" text-anchor="middle" class="tick">15</text>
+  <text x="420" y="740" text-anchor="middle" class="tick">Position in list</text>
+  <path d="M130,262 C170,330 200,400 250,450 C320,510 520,520 590,470 C640,430 680,330 710,232" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#2563eb"><circle cx="130" cy="262" r="6"/><circle cx="710" cy="232" r="6"/></g>
+  <text x="150" y="250" class="label">Primacy</text>
+  <text x="690" y="214" text-anchor="end" class="label">Recency</text>
+  <text x="420" y="560" text-anchor="middle" class="tick" font-size="17">Middle items are recalled least</text>
+</svg>

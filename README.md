@@ -20,6 +20,14 @@ the files on the [latest release](https://github.com/cracksofdoom/cerebral/relea
   font size and line height, and images you can zoom and pan. Paper, sepia and night themes, or
   Auto, which matches the app's light or dark appearance. Focus mode (`F`) hides everything
   except the page. The reader remembers where you stopped.
+- **PDF navigation**: the PDF's table of contents and a thumbnail of every page, beside the
+  pages (`C`), with the current section and page marked and dots on pages you've highlighted.
+  A page field at the bottom takes a page number or the printed page label (xii, 45).
+- **Images** gather in each notebook's gallery, a packed wall of its diagrams, slides and
+  photos. Add several at once, or drop image files onto the gallery on a computer. Open one to
+  see it full window and step through the rest with the arrow keys, a swipe or the filmstrip.
+  Each image keeps its own notes, and you can copy it, open it in another app, show it in
+  Finder or File Explorer, rename it or delete it.
 - **Appearance**: light, dark, or matching the system. Choose it at the bottom of the sidebar,
   or under View > Appearance on macOS.
 - **Highlights** in five colours, each with an optional note. From a highlight you can jump back
@@ -176,6 +184,9 @@ On macOS, every command is also in the menu bar. On Windows and Linux, the same 
 | Larger / smaller / actual text size (reader) | `⌘=` / `⌘-` / `⌘0` | `Ctrl+=` / `Ctrl+-` / `Ctrl+0` |
 | Focus mode (reader) | `⇧⌘F` or `F` | `F11` or `F` |
 | Highlights and notes panel (reader) | `⌥⌘I` or `N` | `N` |
+| PDF contents and page thumbnails | `C` | `C` |
+| Go to a page (PDF) | `⌥⌘G` | `Ctrl+G` |
+| Previous or next image (image viewer) | `←` / `→` | `←` / `→` |
 | Leave focus mode | `Esc` | `Esc` |
 | Show the answer (review) | `Space` / `Enter` | `Space` / `Enter` |
 | Grade a card (review) | `1`–`4`: Again, Hard, Good, Easy | `1`–`4` |

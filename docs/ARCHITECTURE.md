@@ -124,6 +124,14 @@ expose `jumpTo(anchor)` for deep links from highlights.
   responsive. pdf.js loads its wasm decoders, character maps and standard fonts from
   `/pdfjs/*`, which `vite.config.ts` copies out of `pdfjs-dist`. JBIG2 decoding matters here
   because scanned books use it.
+
+  Navigation: `PdfNavigator` shows the PDF's outline and page thumbnails to the left of the
+  pages, or in a sheet on phones. `pdf-navigation.ts` resolves outline entries to a page and a
+  spot on it, reads page labels, and parses what's typed into the page field (`PageControl`):
+  a printed label first, then a page number. Thumbnails render only near the view, like the
+  pages. Jumps are instant, not smooth, so a long jump doesn't render every page between. Near
+  the end of a document, the page you jumped to stays current even though it can't scroll to
+  the top.
 - **EPUB**: epub.js, paginated, with the reader theme injected into the book's iframe. Swipe
   and arrow keys turn pages.
 - **Text, Markdown and Word**: rendered in-page, with links opening externally. Word files are
@@ -155,6 +163,24 @@ after 3 minutes without scrolling, keys or pointer movement. It is flushed to
 `reading_sessions` every 30 seconds, and whenever you leave the reader or the app goes to
 the background. The backend clamps each session to the time
 that actually passed, so a stuck timer can't inflate stats.
+
+### Image gallery
+
+Images are ordinary sources of kind `image`, so they keep notes and use the same import path.
+`features/gallery` only shows them differently: the sidebar lists them under Images, not
+Sources, and `/notebooks/:id/images` lays them out as a wall.
+
+- **Layout**: `pack.ts` puts each tile in the shortest column, and `Masonry` positions the tiles
+  absolutely, so the document order (and the keyboard and screen reader order) stays newest
+  first. An image's shape is learned when it loads and kept in local storage, so the wall
+  doesn't shift on later visits.
+- **Viewer**: a full-window dialog. The open image is the `?view=` search parameter, so Back,
+  including Android's back gesture, closes it. Stepping uses `flushSync`, so when the viewer
+  moves on from a deleted image, it shows the next one before the list drops the old one.
+- **Actions**: Copy puts the image on the clipboard as a PNG, converting other formats through a
+  canvas. Open in
+  default app and Show in Finder or File Explorer use the opener plugin, desktop only. Dropping
+  files on the gallery uses the webview's drag-and-drop event, which carries file paths.
 
 ## Retention features
 
@@ -234,7 +260,8 @@ uses it to capture the website's screenshots. It isn't part of the production bu
 ## Security
 
 - **Capabilities** (`src-tauri/capabilities/default.json`) grant the webview only core window
-  APIs, the open-file dialog, opening URLs externally, and logging. The webview has **no**
+  APIs, the open-file dialog, opening URLs externally, showing a file in the file manager,
+  opening files from the library (`$APPDATA/library/**`) in their default app, and logging. The webview has **no**
   file-system permissions: every file operation goes through a typed command that validates
   its input.
 - **Asset protocol** is limited to `$APPDATA/library/**`.

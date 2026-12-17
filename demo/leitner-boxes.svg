@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 980" width="720" height="980" role="img" aria-labelledby="t">
+  <title id="t">Leitner boxes</title>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #292524; }
+    .h { font-size: 34px; font-weight: 700; fill: #1c1917; }
+    .sub { font-size: 18px; fill: #57534e; }
+    .box { font-size: 24px; font-weight: 650; }
+    .when { font-size: 18px; fill: #57534e; }
+    .rule { font-size: 17px; font-weight: 600; }
+  </style>
+  <rect width="720" height="980" fill="#ffffff"/>
+  <text x="60" y="84" class="h">Leitner boxes</text>
+  <text x="60" y="120" class="sub">Cards move up when you recall them, and back</text>
+  <text x="60" y="146" class="sub">to box 1 when you don't.</text>
+  <g>
+    <rect x="60" y="200" width="600" height="112" rx="18" fill="#fef2f2" stroke="#fca5a5" stroke-width="2"/>
+    <text x="96" y="248" class="box">Box 1</text><text x="96" y="282" class="when">Every day</text>
+    <rect x="470" y="226" width="40" height="60" rx="6" fill="#fff" stroke="#e7e5e4"/><rect x="520" y="226" width="40" height="60" rx="6" fill="#fff" stroke="#e7e5e4"/><rect x="570" y="226" width="40" height="60" rx="6" fill="#fff" stroke="#e7e5e4"/>
+  </g>
+  <g>
+    <rect x="60" y="340" width="600" height="112" rx="18" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/>
+    <text x="96" y="388" class="box">Box 2</text><text x="96" y="422" class="when">Every 2 days</text>
+    <rect x="520" y="366" width="40" height="60" rx="6" fill="#fff" stroke="#e7e5e4"/><rect x="570" y="366" width="40" height="60" rx="6" fill="#fff" stroke="#e7e5e4"/>
+  </g>
+  <g>
+    <rect x="60" y="480" width="600" height="112" rx="18" fill="#fefce8" stroke="#fde047" stroke-width="2"/>
+    <text x="96" y="528" class="box">Box 3</text><text x="96" y="562" class="when">Twice a week</text>
+    <rect x="570" y="506" width="40" height="60" rx="6" fill="#fff" stroke="#e7e5e4"/>
+  </g>
+  <g>
+    <rect x="60" y="620" width="600" height="112" rx="18" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/>
+    <text x="96" y="668" class="box">Box 4</text><text x="96" y="702" class="when">Every week</text>
+    <rect x="520" y="646" width="40" height="60" rx="6" fill="#fff" stroke="#e7e5e4"/><rect x="570" y="646" width="40" height="60" rx="6" fill="#fff" stroke="#e7e5e4"/>
+  </g>
+  <g>
+    <rect x="60" y="760" width="600" height="112" rx="18" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+    <text x="96" y="808" class="box">Box 5</text><text x="96" y="842" class="when">Every two weeks</text>
+    <rect x="470" y="786" width="40" height="60" rx="6" fill="#fff" stroke="#e7e5e4"/><rect x="520" y="786" width="40" height="60" rx="6" fill="#fff" stroke="#e7e5e4"/><rect x="570" y="786" width="40" height="60" rx="6" fill="#fff" stroke="#e7e5e4"/>
+  </g>
+  <text x="60" y="926" class="rule" fill="#15803d">Recalled: move up one box</text>
+  <text x="660" y="926" text-anchor="end" class="rule" fill="#b91c1c">Missed: back to box 1</text>
+</svg>

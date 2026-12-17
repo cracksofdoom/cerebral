@@ -1,9 +1,10 @@
-import { CalendarDays, ChevronLeft, Layers, PanelLeft, Plus } from "lucide-react";
+import { CalendarDays, ChevronLeft, Images, Layers, PanelLeft, Plus } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { NavLink, useMatch } from "react-router";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { galleryPath, isImage } from "@/features/gallery/images";
 import { notebookColor } from "@/features/notebooks/appearance";
 import { NamedIcon } from "@/features/notebooks/icons";
 import { useNotebook, useNotebooks } from "@/features/notebooks/queries";
@@ -174,14 +175,20 @@ function LibraryNav() {
   );
 }
 
-/** One notebook: its flashcards, sources and notes. */
+/** One notebook: its flashcards, images, sources and notes. */
 function NotebookNav({ notebookId }: { notebookId: string }) {
   const { data: notebook } = useNotebook(notebookId);
   const { data: sources } = useSources(notebookId);
   const { data: pages } = usePages(notebookId);
   const newPage = useNewPage(notebookId);
   const importFiles = useImportFiles(notebookId);
+  // An image open with its notes still belongs to the gallery.
+  const openSourceId = useMatch("/notebooks/:notebookId/sources/:sourceId")?.params.sourceId;
   if (!notebook) return null;
+
+  const imageCount = sources?.filter(isImage).length ?? 0;
+  const documentCount = sources ? sources.length - imageCount : undefined;
+  const inGallery = sources?.some((source) => source.id === openSourceId && isImage(source));
 
   return (
     <div className="space-y-5 p-2">
@@ -206,16 +213,24 @@ function NotebookNav({ notebookId }: { notebookId: string }) {
           Flashcards
           <Count value={notebook.dueCards} strong />
         </NavLink>
+        <NavLink
+          to={galleryPath(notebook.id)}
+          className={({ isActive }) => cn(ROW, (isActive || inGallery) && ROW_ACTIVE)}
+        >
+          <Images className="size-4 text-muted-foreground" />
+          Images
+          <Count value={imageCount} />
+        </NavLink>
       </div>
 
       <Section title="Sources" action={<AddSourceMenu notebookId={notebook.id} compact />}>
-        {sources?.length === 0 ? (
+        {documentCount === 0 ? (
           <button
             type="button"
             onClick={importFiles}
             className="w-full rounded-md border border-dashed px-3 py-3 text-left text-xs text-muted-foreground hover:border-primary/40 hover:text-foreground"
           >
-            Import a PDF, book, Word document, image or video to start studying.
+            Import a PDF, book, Word document or video to start studying.
           </button>
         ) : (
           <SourceList notebookId={notebook.id} />
