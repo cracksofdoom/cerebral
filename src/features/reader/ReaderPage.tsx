@@ -427,7 +427,7 @@ function ReaderScreen({ source }: { source: Source }) {
 
         {focusMode && (
           <div
-            className="absolute top-3 right-3 flex items-center gap-2 rounded-full border bg-background/80 py-1 pr-1 pl-3 opacity-40 shadow-sm backdrop-blur transition-opacity hover:opacity-100 focus-within:opacity-100 max-md:opacity-80"
+            className="absolute top-3 right-3 flex items-center gap-2 rounded-full border bg-background/80 py-1 pr-1 pl-3 text-foreground opacity-40 shadow-sm backdrop-blur transition-opacity hover:opacity-100 focus-within:opacity-100 max-md:opacity-80"
             style={{ marginTop: "var(--safe-top)" }}
           >
             <SessionClock activeSeconds={activeSeconds} className="text-foreground/70" />

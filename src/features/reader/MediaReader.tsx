@@ -161,7 +161,7 @@ function WatchedButton({ source, onProgress }: Pick<ReaderProps, "source" | "onP
 function LinkCard({ source, onProgress }: Pick<ReaderProps, "source" | "onProgress">) {
   return (
     <div className="flex h-full items-center justify-center p-6">
-      <div className="w-full max-w-lg space-y-5 rounded-2xl border bg-card p-8 text-center">
+      <div className="w-full max-w-lg space-y-5 rounded-2xl border bg-card p-8 text-center text-card-foreground">
         <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
           <Globe className="size-7" />
         </div>

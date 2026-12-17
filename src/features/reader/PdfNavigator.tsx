@@ -287,7 +287,12 @@ export function PdfNavigator({
   const shown = hasOutline ? tab : "pages";
 
   return (
-    <aside aria-label="Document navigation" className={cn("flex min-h-0 flex-col", className)}>
+    // App colours, not the page's: the reader sets its own text colour for paper, sepia and
+    // night, which would be unreadable on the app's background.
+    <aside
+      aria-label="Document navigation"
+      className={cn("flex min-h-0 flex-col bg-background text-foreground", className)}
+    >
       {hasOutline ? (
         <Tabs
           value={shown}

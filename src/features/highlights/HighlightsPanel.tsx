@@ -281,7 +281,8 @@ export function HighlightsPanel({
   const [cardDraft, setCardDraft] = useState<FlashcardDraft | null>(null);
 
   return (
-    <aside className={cn("flex min-h-0 flex-col bg-background", className)}>
+    // App colours, not the reading page's (see PdfNavigator).
+    <aside className={cn("flex min-h-0 flex-col bg-background text-foreground", className)}>
       <div
         data-tauri-drag-region
         className="flex h-12 shrink-0 items-center justify-between border-b px-4 md:h-13"

@@ -41,7 +41,7 @@ export function PageControl({ page, total, labels, onGo, inputRef, className }: 
   return (
     <div
       className={cn(
-        "flex h-9 items-center gap-0.5 rounded-full border border-border/70 bg-background/90 px-1 text-xs shadow-sm backdrop-blur",
+        "flex h-9 items-center gap-0.5 rounded-full border border-border/70 bg-background/90 px-1 text-xs text-foreground shadow-sm backdrop-blur",
         className,
       )}
     >

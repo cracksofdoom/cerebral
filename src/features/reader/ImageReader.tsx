@@ -198,7 +198,7 @@ export function ImageReader({ source, onProgress, onActivity, onMetadata, ref }:
       </div>
 
       {zoomable && (
-        <div className="absolute bottom-[calc(1rem+var(--safe-bottom))] left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-full border bg-background/90 p-1 shadow-sm backdrop-blur">
+        <div className="absolute bottom-[calc(1rem+var(--safe-bottom))] left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-full border bg-background/90 p-1 text-foreground shadow-sm backdrop-blur">
           <ZoomButton
             label="Zoom out"
             shortcut="-"
