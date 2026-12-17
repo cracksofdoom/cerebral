@@ -123,6 +123,9 @@ export type AppError = {
 	message: string,
 };
 
+/**  The app's appearance setting, as the webview stores it. */
+export type Appearance = "system" | "light" | "dark";
+
 export type CardState = "new" | "learning" | "review" | "relearning";
 
 export type ContinueItem = {
@@ -263,13 +266,20 @@ export type Intervals = {
 	easy: number,
 };
 
-/**  What the webview tells the menu bar after each change of screen or state. */
+/**
+ *  What the webview tells the menu bar after each change of screen or state. Every platform
+ *  accepts it, so the command and its bindings are the same everywhere, but only the macOS
+ *  menu bar reads it.
+ */
 export type MenuUpdate = {
 	/**  Ids of the commands the current screen can perform. */
 	enabled: string[],
 	sidebarVisible: boolean,
 	notesVisible: boolean,
+	/**  Whether a PDF's contents and page thumbnails are showing. */
+	contentsVisible: boolean,
 	focusMode: boolean,
+	appearance: Appearance,
 };
 
 export type Notebook = {

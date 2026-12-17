@@ -77,6 +77,9 @@ export function AppShell() {
   const topLevel = pathname === "/" || pathname === "/review";
 
   useCommand("new-notebook", () => setCreatingNotebook(true));
+  useCommand("appearance-system", () => setPreferences({ theme: "system" }));
+  useCommand("appearance-light", () => setPreferences({ theme: "light" }));
+  useCommand("appearance-dark", () => setPreferences({ theme: "dark" }));
   useCommand("go-today", () => navigate("/"));
   useCommand("go-review", () => navigate("/review"));
   useCommand(

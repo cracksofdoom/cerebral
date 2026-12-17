@@ -16,12 +16,17 @@ export const APP_COMMANDS = [
   "add-link",
   "toggle-sidebar",
   "toggle-notes",
+  "toggle-contents",
   "toggle-focus",
   "text-bigger",
   "text-smaller",
   "text-reset",
+  "appearance-system",
+  "appearance-light",
+  "appearance-dark",
   "go-today",
   "go-review",
+  "go-to-page",
 ] as const;
 
 export type AppCommand = (typeof APP_COMMANDS)[number];

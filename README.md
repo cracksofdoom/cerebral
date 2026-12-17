@@ -18,8 +18,10 @@ the files on the [latest release](https://github.com/cracksofdoom/cerebral/relea
   original doesn't break anything.
 - **Reader**: continuous PDF with zoom, paginated EPUB, Word, text and Markdown with adjustable
   font size and line height, and images you can zoom and pan. Paper, sepia and night themes, or
-  Auto, which follows the system's light or dark setting. Focus mode (`F`) hides everything
+  Auto, which matches the app's light or dark appearance. Focus mode (`F`) hides everything
   except the page. The reader remembers where you stopped.
+- **Appearance**: light, dark, or matching the system. Choose it at the bottom of the sidebar,
+  or under View > Appearance on macOS.
 - **Highlights** in five colours, each with an optional note. From a highlight you can jump back
   to its place, send it to a note page as a quote, or turn it into a flashcard.
 - **Pages**: a block editor for notes, in the style of Notion, with nesting.

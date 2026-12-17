@@ -19,18 +19,35 @@ pub const MENU_EVENT: &str = "menu-command";
 #[cfg(target_os = "macos")]
 const WEBSITE: &str = "https://cracksofdoom.github.io/cerebral/";
 
-/// What the webview tells the menu bar after each change of screen or state.
+/// The app's appearance setting, as the webview stores it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Type)]
+#[serde(rename_all = "lowercase")]
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub enum Appearance {
+    System,
+    Light,
+    Dark,
+}
+
+/// What the webview tells the menu bar after each change of screen or state. Every platform
+/// accepts it, so the command and its bindings are the same everywhere, but only the macOS
+/// menu bar reads it.
 #[derive(Debug, Clone, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub struct MenuUpdate {
     /// Ids of the commands the current screen can perform.
     pub enabled: Vec<String>,
     pub sidebar_visible: bool,
     pub notes_visible: bool,
+    /// Whether a PDF's contents and page thumbnails are showing.
+    pub contents_visible: bool,
     pub focus_mode: bool,
+    pub appearance: Appearance,
 }
 
-/// One app command in the menu bar. The id matches the webview's command id.
+/// One app command in the menu bar. The id matches the webview's command id. An empty
+/// accelerator means the item has no shortcut.
 #[cfg(target_os = "macos")]
 struct Command {
     id: &'static str,
@@ -59,6 +76,7 @@ const FILE: &[Command] = &[
 const VIEW: &[Command] = &[
     command("toggle-sidebar", "Hide Sidebar", "Ctrl+Cmd+S"),
     command("toggle-notes", "Show Highlights and Notes", "Alt+Cmd+I"),
+    command("toggle-contents", "Show Contents and Pages", ""),
     command("toggle-focus", "Enter Focus Mode", "Shift+Cmd+F"),
 ];
 
@@ -69,10 +87,23 @@ const TEXT_SIZE: &[Command] = &[
     command("text-reset", "Actual Size", "Cmd+0"),
 ];
 
+/// View > Appearance. Each item is a check item; the one in use is ticked.
+#[cfg(target_os = "macos")]
+const APPEARANCE: &[(Command, Appearance)] = &[
+    (
+        command("appearance-system", "Match System", ""),
+        Appearance::System,
+    ),
+    (command("appearance-light", "Light", ""), Appearance::Light),
+    (command("appearance-dark", "Dark", ""), Appearance::Dark),
+];
+
 #[cfg(target_os = "macos")]
 const GO: &[Command] = &[
     command("go-today", "Today", "Cmd+1"),
     command("go-review", "Review", "Cmd+2"),
+    // Preview's shortcut for the same command.
+    command("go-to-page", "Go to Page…", "Alt+Cmd+G"),
 ];
 
 /// Every command id the menu bar can send.
@@ -81,6 +112,7 @@ fn is_command(id: &str) -> bool {
     [FILE, VIEW, TEXT_SIZE, GO]
         .iter()
         .flat_map(|group| group.iter())
+        .chain(APPEARANCE.iter().map(|(command, _)| command))
         .any(|command| command.id == id)
 }
 
@@ -89,6 +121,8 @@ fn is_command(id: &str) -> bool {
 pub struct AppMenu {
     #[cfg(target_os = "macos")]
     items: std::collections::HashMap<&'static str, tauri::menu::MenuItem<tauri::Wry>>,
+    #[cfg(target_os = "macos")]
+    appearance: Vec<(Appearance, tauri::menu::CheckMenuItem<tauri::Wry>)>,
 }
 
 #[cfg(target_os = "macos")]
@@ -97,8 +131,8 @@ impl AppMenu {
     pub fn install(app: &tauri::AppHandle) -> tauri::Result<Self> {
         use tauri::Emitter;
         use tauri::menu::{
-            AboutMetadata, HELP_SUBMENU_ID, Menu, MenuItem, MenuItemBuilder, SubmenuBuilder,
-            WINDOW_SUBMENU_ID,
+            AboutMetadata, CheckMenuItemBuilder, HELP_SUBMENU_ID, Menu, MenuItem, MenuItemBuilder,
+            SubmenuBuilder, WINDOW_SUBMENU_ID,
         };
         use tauri_plugin_opener::OpenerExt;
 
@@ -107,11 +141,13 @@ impl AppMenu {
             group
                 .iter()
                 .map(|command| {
-                    let item = MenuItemBuilder::with_id(command.id, command.title)
-                        .accelerator(command.accelerator)
+                    let mut item = MenuItemBuilder::with_id(command.id, command.title)
                         // Until the webview says a command applies.
-                        .enabled(false)
-                        .build(app)?;
+                        .enabled(false);
+                    if !command.accelerator.is_empty() {
+                        item = item.accelerator(command.accelerator);
+                    }
+                    let item = item.build(app)?;
                     items.insert(command.id, item.clone());
                     Ok(item)
                 })
@@ -121,6 +157,16 @@ impl AppMenu {
         let view = build(VIEW)?;
         let text_size = build(TEXT_SIZE)?;
         let go = build(GO)?;
+        let appearance = APPEARANCE
+            .iter()
+            .map(|(command, value)| {
+                CheckMenuItemBuilder::with_id(command.id, command.title)
+                    .checked(*value == Appearance::System)
+                    .enabled(false)
+                    .build(app)
+                    .map(|item| (*value, item))
+            })
+            .collect::<tauri::Result<Vec<_>>>()?;
 
         let info = app.package_info();
         let about = AboutMetadata {
@@ -166,7 +212,16 @@ impl AppMenu {
         for item in &text_size {
             view_menu = view_menu.item(item);
         }
-        let view_menu = view_menu.separator().fullscreen().build()?;
+        let mut appearance_menu = SubmenuBuilder::new(app, "Appearance");
+        for (_, item) in &appearance {
+            appearance_menu = appearance_menu.item(item);
+        }
+        let view_menu = view_menu
+            .separator()
+            .item(&appearance_menu.build()?)
+            .separator()
+            .fullscreen()
+            .build()?;
 
         let mut go_menu = SubmenuBuilder::new(app, "Go");
         for item in &go {
@@ -199,8 +254,17 @@ impl AppMenu {
         )?;
         app.set_menu(menu)?;
 
-        app.on_menu_event(|app, event| {
+        // macOS flips a check item when it's chosen, so choosing the ticked one would untick
+        // it while the setting stays put. Tick the chosen one here, without waiting for the
+        // webview's update.
+        let checks = appearance.clone();
+        app.on_menu_event(move |app, event| {
             let id = event.id().as_ref();
+            if id.starts_with("appearance-") {
+                for (_, item) in &checks {
+                    let _ = item.set_checked(item.id() == id);
+                }
+            }
             if is_command(id) {
                 if let Err(err) = app.emit(MENU_EVENT, id) {
                     log::warn!("could not send menu command {id}: {err}");
@@ -212,13 +276,19 @@ impl AppMenu {
             }
         });
 
-        Ok(Self { items })
+        Ok(Self { items, appearance })
     }
 
     fn apply(&self, update: &MenuUpdate) -> AppResult<()> {
         let fail = |err: tauri::Error| AppError::internal(format!("menu update failed: {err}"));
+        let enabled = |id: &str| update.enabled.iter().any(|enabled| enabled == id);
         for (id, item) in &self.items {
-            item.set_enabled(update.enabled.iter().any(|enabled| enabled == id))
+            item.set_enabled(enabled(id)).map_err(fail)?;
+        }
+        for (value, item) in &self.appearance {
+            item.set_enabled(enabled(item.id().as_ref()))
+                .map_err(fail)?;
+            item.set_checked(*value == update.appearance)
                 .map_err(fail)?;
         }
         let titles = [
@@ -236,6 +306,14 @@ impl AppMenu {
                     "Hide Highlights and Notes"
                 } else {
                     "Show Highlights and Notes"
+                },
+            ),
+            (
+                "toggle-contents",
+                if update.contents_visible {
+                    "Hide Contents and Pages"
+                } else {
+                    "Show Contents and Pages"
                 },
             ),
             (
@@ -276,12 +354,14 @@ mod tests {
         let ids: Vec<&str> = [FILE, VIEW, TEXT_SIZE, GO]
             .iter()
             .flat_map(|group| group.iter().map(|command| command.id))
+            .chain(APPEARANCE.iter().map(|(command, _)| command.id))
             .collect();
         let mut unique = ids.clone();
         unique.sort_unstable();
         unique.dedup();
         assert_eq!(ids.len(), unique.len());
         assert!(is_command("toggle-sidebar"));
+        assert!(is_command("appearance-dark"));
         assert!(!is_command("help-website"));
     }
 }

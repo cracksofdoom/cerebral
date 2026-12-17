@@ -17,6 +17,7 @@ import { useStudyOverview } from "@/features/stats/queries";
 import type { ContinueItem, DayActivity, Notebook } from "@/lib/api";
 import { dispatchCommand } from "@/lib/app-commands";
 import { formatMinutes, formatPercent, greeting } from "@/lib/format";
+import { SCREEN } from "@/lib/layout";
 import { cn } from "@/lib/utils";
 import { notebookColor } from "./appearance";
 import { NamedIcon } from "./icons";
@@ -152,7 +153,7 @@ function ContinueReading() {
   return (
     <section className="space-y-3">
       <h2 className="text-sm font-medium text-muted-foreground">Continue where you left off</h2>
-      <div className="no-scrollbar -mx-6 flex snap-x gap-3 overflow-x-auto px-6 pb-1 md:-mx-10 md:px-10">
+      <div className="no-scrollbar -mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-1 md:-mx-6 md:px-6">
         {items.map((item) => (
           <ContinueCard key={item.source.id} item={item} />
         ))}
@@ -248,7 +249,7 @@ export function HomePage() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-6xl space-y-8 px-6 pt-[calc(2rem+var(--safe-top))] pb-10 md:px-10 md:pt-3">
+      <div className={cn(SCREEN, "space-y-8 pt-[calc(2rem+var(--safe-top))] pb-10 md:pt-3")}>
         <header className="flex items-end justify-between gap-4">
           <div>
             <p className="text-sm text-muted-foreground">{today}</p>
@@ -281,7 +282,7 @@ export function HomePage() {
             <ContinueReading />
             <section className="space-y-3">
               <h2 className="text-sm font-medium text-muted-foreground">Notebooks</h2>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3 @7xl:grid-cols-4">
                 {isPending
                   ? [0, 1, 2].map((i) => <Skeleton key={i} className="h-36 rounded-xl" />)
                   : notebooks?.map((notebook) => (

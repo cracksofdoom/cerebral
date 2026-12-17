@@ -25,6 +25,7 @@ import { useSources } from "@/features/sources/queries";
 import { SourceList } from "@/features/sources/SourceList";
 import { useIsMobile } from "@/hooks/use-media-query";
 import { formatPercent, formatRelative } from "@/lib/format";
+import { SCREEN } from "@/lib/layout";
 import { cn } from "@/lib/utils";
 import { notebookColor } from "./appearance";
 import { NamedIcon } from "./icons";
@@ -105,13 +106,13 @@ function ReadingTargets({ notebookId }: { notebookId: string }) {
 
   return (
     <Section title="Reading targets">
-      <ul className="divide-y rounded-xl border bg-card">
+      <ul className="grid gap-3 @3xl:grid-cols-2 @6xl:grid-cols-3">
         {rows.map(({ goal, source }) =>
           source ? (
             <li key={source.id}>
               <Link
                 to={`/notebooks/${notebookId}/sources/${source.id}`}
-                className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50"
+                className="flex h-full items-center gap-3 rounded-xl border bg-card px-4 py-3 hover:bg-muted/50"
               >
                 <Target className="size-4 shrink-0 text-muted-foreground" />
                 <div className="min-w-0 flex-1 space-y-1">
@@ -136,7 +137,7 @@ function RecentHighlights({ notebookId }: { notebookId: string }) {
   if (!recent.length) return null;
   return (
     <Section title="Recent highlights & notes">
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="grid gap-3 @2xl:grid-cols-2 @6xl:grid-cols-3">
         {recent.map((highlight) => {
           const { icon: Icon } = KIND_META[highlight.sourceKind];
           return (
@@ -186,7 +187,7 @@ export function NotebookOverview() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-4xl space-y-8 px-5 pt-[calc(1.5rem+var(--safe-top))] pb-12 md:px-10 md:pt-4">
+      <div className={cn(SCREEN, "space-y-8 pt-[calc(1.5rem+var(--safe-top))] pb-12 md:pt-4")}>
         <header className="space-y-4">
           {isMobile && (
             <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground">

@@ -1,3 +1,4 @@
+
 # Cerebral — common tasks. Run `make` or `make help` for the list.
 #
 # Needs Node (see .nvmrc), pnpm, Rust, and for Android the Android SDK and NDK.
@@ -8,12 +9,22 @@ SHELL := /bin/bash
 
 PNPM  ?= pnpm
 CARGO ?= cargo
+ADB   ?= adb
 TAURI := $(PNPM) tauri
 
-# Android: use NDK_HOME if set, otherwise the newest NDK in the Android SDK.
+# Android SDK configuration.
 ANDROID_HOME ?= $(HOME)/Library/Android/sdk
 NDK_HOME ?= $(shell ls -d "$(ANDROID_HOME)"/ndk/* 2>/dev/null | sort -V | tail -n 1)
-export ANDROID_HOME NDK_HOME
+
+# Android install preflight.
+# Override with: make dev-android ANDROID_MIN_FREE_MB=1024
+ANDROID_MIN_FREE_MB ?= 2048
+
+# Optional device selector.
+# Example: make dev-android ANDROID_SERIAL=emulator-5554
+ANDROID_SERIAL ?=
+
+export ANDROID_HOME NDK_HOME ANDROID_SERIAL
 
 CURRENT_VERSION := $(shell node -p "require('./package.json').version" 2>/dev/null)
 
@@ -43,8 +54,56 @@ setup-android: ## Add the Rust targets for Android
 dev: ## Run the desktop app with hot reload
 	$(TAURI) dev
 
+.PHONY: android-storage-check
+android-storage-check: ## Check available internal storage on the Android device
+	@set -e; \
+	if ! command -v "$(ADB)" >/dev/null 2>&1; then \
+		echo "ERROR: adb was not found. Check your Android SDK platform-tools installation."; \
+		exit 1; \
+	fi; \
+	if [ -n "$(ANDROID_SERIAL)" ]; then \
+		DEVICE="$(ANDROID_SERIAL)"; \
+		STATE="$$("$(ADB)" devices | awk -v device="$$DEVICE" '$$1 == device {print $$2; exit}')"; \
+		if [ "$$STATE" != "device" ]; then \
+			echo "ERROR: Android device '$$DEVICE' is not online (state: $${STATE:-not found})."; \
+			exit 1; \
+		fi; \
+	else \
+		DEVICES="$$( "$(ADB)" devices | awk 'NR > 1 && $$2 == "device" {print $$1}' )"; \
+		COUNT="$$(printf '%s\n' "$$DEVICES" | awk 'NF {count++} END {print count+0}')"; \
+		if [ "$$COUNT" -eq 0 ]; then \
+			echo "No online Android device detected."; \
+			echo "Skipping storage preflight; Tauri may start its configured emulator."; \
+			exit 0; \
+		elif [ "$$COUNT" -gt 1 ]; then \
+			echo "ERROR: Multiple Android devices are connected:"; \
+			printf '%s\n' "$$DEVICES"; \
+			echo "Select one with: make dev-android ANDROID_SERIAL=<device-serial>"; \
+			exit 1; \
+		fi; \
+		DEVICE="$$DEVICES"; \
+	fi; \
+	echo "Checking Android storage on: $$DEVICE"; \
+	AVAILABLE_KB="$$( "$(ADB)" -s "$$DEVICE" shell df -k /data | tr -d '\r' | awk 'NF >= 4 && $$1 ~ /^\// {available=$$4} END {print available}' )"; \
+	if ! [[ "$$AVAILABLE_KB" =~ ^[0-9]+$$ ]]; then \
+		echo "ERROR: Could not determine available internal storage on '$$DEVICE'."; \
+		exit 1; \
+	fi; \
+	AVAILABLE_MB=$$((AVAILABLE_KB / 1024)); \
+	echo "Available internal storage: $${AVAILABLE_MB} MB"; \
+	echo "Minimum required: $(ANDROID_MIN_FREE_MB) MB"; \
+	if [ "$$AVAILABLE_MB" -lt "$(ANDROID_MIN_FREE_MB)" ]; then \
+		echo ""; \
+		echo "ERROR: Insufficient Android internal storage."; \
+		echo "Free up storage on the device/emulator before installing Cerebral."; \
+		echo "For an emulator, consider wiping its data or increasing its data partition size."; \
+		exit 1; \
+	fi; \
+	echo "Android storage check passed."
+
 .PHONY: dev-android
 dev-android: ## Run the app on a connected Android phone or emulator
+	$(MAKE) android-storage-check ANDROID_SERIAL="$(ANDROID_SERIAL)" ANDROID_MIN_FREE_MB="$(ANDROID_MIN_FREE_MB)" ADB="$(ADB)"
 	$(TAURI) android dev
 
 .PHONY: demo

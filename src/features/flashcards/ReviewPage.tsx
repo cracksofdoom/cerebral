@@ -113,7 +113,7 @@ export function ReviewPage() {
   return (
     <div className="flex h-full flex-col overflow-y-auto">
       <header
-        className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 pt-4 md:pt-2"
+        className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 pt-4 md:pt-2"
         style={{ marginTop: "var(--safe-top)" }}
       >
         <Button asChild variant="ghost" size="icon-sm" aria-label="Back">
@@ -134,12 +134,12 @@ export function ReviewPage() {
         )}
       </header>
       {total > 0 && (
-        <div className="mx-auto w-full max-w-2xl px-4 pt-3">
+        <div className="mx-auto w-full max-w-3xl px-4 pt-3">
           <Progress value={(Math.min(index, total) / total) * 100} className="h-1" />
         </div>
       )}
 
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-6 px-4 py-8">
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-6 px-4 py-8">
         {isPending ? (
           <FullScreenSpinner />
         ) : total === 0 ? (

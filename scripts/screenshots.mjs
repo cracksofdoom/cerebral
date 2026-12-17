@@ -14,7 +14,12 @@ import { parseArgs } from "node:util";
 import { chromium } from "playwright-core";
 import { createServer } from "vite";
 
+// `pnpm screenshots -- --out dir` hands the script a leading "--"; skip it.
+const args = process.argv.slice(2);
+if (args[0] === "--") args.shift();
+
 const { values } = parseArgs({
+  args,
   options: {
     out: { type: "string", default: "website/src/assets/screenshots" },
     only: { type: "string" },

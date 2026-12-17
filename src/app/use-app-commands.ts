@@ -23,6 +23,8 @@ const hasMenuBar = isTauri && isMac;
 export function useMenuBar({ sidebarVisible }: { sidebarVisible: boolean }) {
   const available = useAvailableCommands();
   const notesVisible = usePreferences((s) => s.readerPanelOpen);
+  const contentsVisible = usePreferences((s) => s.readerNavOpen);
+  const appearance = usePreferences((s) => s.theme);
   const focusMode = useUi((s) => s.focusMode);
 
   useEffect(() => {
@@ -46,9 +48,16 @@ export function useMenuBar({ sidebarVisible }: { sidebarVisible: boolean }) {
   useEffect(() => {
     if (!hasMenuBar) return;
     commands
-      .updateMenu({ enabled: available, sidebarVisible, notesVisible, focusMode })
+      .updateMenu({
+        enabled: available,
+        sidebarVisible,
+        notesVisible,
+        contentsVisible,
+        focusMode,
+        appearance,
+      })
       .catch((error) => reportError("menu bar update failed", error));
-  }, [available, sidebarVisible, notesVisible, focusMode]);
+  }, [available, sidebarVisible, notesVisible, contentsVisible, focusMode, appearance]);
 }
 
 /** Ctrl shortcuts on Windows and Linux, matching the macOS menu bar's Cmd shortcuts. */
@@ -65,6 +74,7 @@ const SHORTCUTS: { key: string; shift?: boolean; command: AppCommand }[] = [
   { key: "0", command: "text-reset" },
   { key: "1", command: "go-today" },
   { key: "2", command: "go-review" },
+  { key: "g", command: "go-to-page" },
 ];
 
 export function useKeyboardShortcuts() {

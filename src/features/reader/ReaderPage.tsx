@@ -1,6 +1,14 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { ChevronLeft, Expand, FileQuestion, NotebookPen, Shrink, Timer } from "lucide-react";
+import {
+  ChevronLeft,
+  Expand,
+  FileQuestion,
+  NotebookPen,
+  Shrink,
+  TableOfContents,
+  Timer,
+} from "lucide-react";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { EmptyState } from "@/components/EmptyState";
@@ -136,6 +144,17 @@ function ReaderScreen({ source }: { source: Source }) {
     [isMobile, setPreferences],
   );
 
+  // A PDF's contents and page thumbnails: beside the page on desktop, a sheet on phones.
+  const hasNavigation = source.kind === "pdf";
+  const navPreference = usePreferences((s) => s.readerNavOpen);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const navOpen = hasNavigation && (isMobile ? mobileNavOpen : navPreference);
+  const setNavOpen = useCallback(
+    (open: boolean) =>
+      isMobile ? setMobileNavOpen(open) : setPreferences({ readerNavOpen: open }),
+    [isMobile, setPreferences],
+  );
+
   const { data: highlights = [] } = useHighlights(source.id);
   const { data: goals } = useGoalStatuses(source.notebookId);
   const goal = goals?.find((g) => g.sourceId === source.id);
@@ -210,6 +229,7 @@ function ReaderScreen({ source }: { source: Source }) {
 
   useCommand("toggle-focus", () => toggleFocus(!useUi.getState().focusMode));
   useCommand("toggle-notes", () => setPanelOpen(!panelOpen), !focusMode);
+  useCommand("toggle-contents", () => setNavOpen(!navOpen), hasNavigation && !focusMode);
   const textSize = textSizeOf(source.kind);
   useCommand("text-bigger", () => textSize && resizeText(textSize, 1), textSize !== null);
   useCommand("text-smaller", () => textSize && resizeText(textSize, -1), textSize !== null);
@@ -220,11 +240,13 @@ function ReaderScreen({ source }: { source: Source }) {
       if (isTyping(event.target) || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === "f") toggleFocus(!useUi.getState().focusMode);
       else if (event.key === "n") setPanelOpen(!panelOpen);
+      else if (event.key === "c" && hasNavigation && !useUi.getState().focusMode)
+        setNavOpen(!navOpen);
       else if (event.key === "Escape" && useUi.getState().focusMode) toggleFocus(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [toggleFocus, setPanelOpen, panelOpen]);
+  }, [toggleFocus, setPanelOpen, panelOpen, hasNavigation, setNavOpen, navOpen]);
 
   const jumpTo = useCallback(
     (highlight: Highlight) => {
@@ -302,7 +324,27 @@ function ReaderScreen({ source }: { source: Source }) {
                   <ChevronLeft />
                 </Button>
               )}
-              <KindIcon className="hidden size-4 shrink-0 text-reader-muted md:block" aria-hidden />
+              {hasNavigation ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant={navOpen ? "secondary" : "ghost"}
+                      size="icon-sm"
+                      aria-label="Contents and pages"
+                      aria-pressed={navOpen}
+                      onClick={() => setNavOpen(!navOpen)}
+                    >
+                      <TableOfContents />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Contents and pages (C)</TooltipContent>
+                </Tooltip>
+              ) : (
+                <KindIcon
+                  className="hidden size-4 shrink-0 text-reader-muted md:block"
+                  aria-hidden
+                />
+              )}
               <div data-tauri-drag-region className="flex min-w-0 flex-1 items-center gap-2">
                 <h1 data-tauri-drag-region className="truncate text-sm font-medium">
                   {source.title}
@@ -371,6 +413,8 @@ function ReaderScreen({ source }: { source: Source }) {
             }}
             onActivity={markActive}
             onMetadata={onMetadata}
+            navigationOpen={navOpen && !focusMode}
+            onNavigationOpenChange={setNavOpen}
           />
         </div>
 

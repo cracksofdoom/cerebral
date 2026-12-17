@@ -74,7 +74,7 @@ function PageEditor({ page }: { page: Page }) {
           </span>
         </div>
       )}
-      <div className="mx-auto max-w-3xl px-2 pt-10 pb-[40vh] md:px-6 md:pt-6">
+      <div className="mx-auto max-w-5xl px-2 pt-10 pb-[40vh] md:px-4 md:pt-6">
         <div className="space-y-3 px-[46px] md:px-[54px]">
           <Popover>
             <PopoverTrigger asChild>

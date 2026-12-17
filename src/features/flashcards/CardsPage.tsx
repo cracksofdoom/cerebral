@@ -11,6 +11,8 @@ import { useNotebook } from "@/features/notebooks/queries";
 import { useIsMobile } from "@/hooks/use-media-query";
 import type { CardState, Flashcard } from "@/lib/api";
 import { formatInterval } from "@/lib/format";
+import { SCREEN } from "@/lib/layout";
+import { cn } from "@/lib/utils";
 import { FlashcardDialog } from "./FlashcardDialog";
 import { useDeleteFlashcard, useFlashcards } from "./queries";
 
@@ -40,7 +42,7 @@ export function CardsPage() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-3xl space-y-6 px-5 pt-[calc(1.5rem+var(--safe-top))] pb-12 md:px-10 md:pt-4">
+      <div className={cn(SCREEN, "space-y-6 pt-[calc(1.5rem+var(--safe-top))] pb-12 md:pt-4")}>
         {isMobile && (
           <Link
             to={`/notebooks/${notebookId}`}
@@ -90,12 +92,13 @@ export function CardsPage() {
           <ul className="divide-y rounded-xl border bg-card">
             {cards.map((card) => (
               <li key={card.id} className="group flex gap-3 px-4 py-3">
-                <div className="min-w-0 flex-1 space-y-1">
+                {/* Question and answer stack on narrow screens and sit side by side on wide ones. */}
+                <div className="grid min-w-0 flex-1 gap-y-1 @3xl:grid-cols-2 @3xl:gap-x-8">
                   <p className="font-medium whitespace-pre-wrap">{card.front}</p>
-                  <p className="line-clamp-2 font-serif text-sm whitespace-pre-wrap text-muted-foreground">
+                  <p className="line-clamp-2 font-serif text-sm whitespace-pre-wrap text-muted-foreground @3xl:line-clamp-4">
                     {card.back}
                   </p>
-                  <div className="flex items-center gap-2 pt-1 text-xs text-muted-foreground">
+                  <div className="flex items-center gap-2 pt-1 text-xs text-muted-foreground @3xl:col-span-2">
                     <Badge variant="secondary" className="font-normal">
                       {STATE_LABEL[card.state]}
                     </Badge>

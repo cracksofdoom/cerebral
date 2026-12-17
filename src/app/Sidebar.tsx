@@ -17,6 +17,7 @@ import type { Notebook } from "@/lib/api";
 import { dispatchCommand } from "@/lib/app-commands";
 import { isMac } from "@/lib/platform";
 import { cn } from "@/lib/utils";
+import { AppearancePicker } from "./AppearancePicker";
 import { sidebarHeaderStyle } from "./chrome";
 
 const TOGGLE_SHORTCUT = isMac ? "⌃⌘S" : "Ctrl+\\";
@@ -255,7 +256,8 @@ function NotebookNav({ notebookId }: { notebookId: string }) {
 /**
  * The app's one sidebar. At the top level it lists Today, Review and the notebooks; inside a
  * notebook it lists that notebook's flashcards, sources and notes, with a way back. Two
- * levels at most, nothing critical at the bottom, and it can be hidden (HIG, Sidebars).
+ * levels at most, nothing critical at the bottom, and it can be hidden (HIG, Sidebars). The
+ * footer holds the appearance setting, which is also under View > Appearance on macOS.
  */
 export function Sidebar() {
   const match = useMatch("/notebooks/:notebookId/*");
@@ -276,6 +278,10 @@ export function Sidebar() {
       <ScrollArea className="min-h-0 flex-1">
         {notebookId ? <NotebookNav notebookId={notebookId} /> : <LibraryNav />}
       </ScrollArea>
+      <div className="flex h-11 shrink-0 items-center justify-between border-t border-sidebar-border pr-2 pl-4">
+        <span className="text-xs text-muted-foreground">Appearance</span>
+        <AppearancePicker />
+      </div>
     </aside>
   );
 }

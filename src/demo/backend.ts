@@ -571,6 +571,7 @@ const handlers: Record<string, (args: Args) => unknown> = {
   },
   "plugin:event|unlisten": () => null,
   "plugin:window|set_fullscreen": () => null,
+  "plugin:window|set_theme": () => null,
   "plugin:window|start_dragging": () => null,
   "plugin:window|internal_toggle_maximize": () => null,
 };

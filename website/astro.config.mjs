@@ -12,7 +12,7 @@ export default defineConfig({
   integrations: [sitemap()],
   devToolbar: { enabled: false },
   server: {
-    host: '0.0.0.0',
+    host: "0.0.0.0",
     port: 4321,
   },
 });

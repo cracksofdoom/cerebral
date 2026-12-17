@@ -209,6 +209,21 @@ how far to indent when the sidebar is hidden and the traffic lights sit over the
 Headers carry `data-tauri-drag-region`, so the window can be moved by its top strip. On
 Windows and Linux the system title bar stays, and the inset is zero.
 
+### Appearance and page width
+
+The appearance setting (`theme` in `src/stores/preferences.ts`: system, light or dark) lives in
+the sidebar's footer, and on macOS under View > Appearance. `useApplyTheme` sets the `dark`
+class on the page and, on desktop, calls `setTheme` on the window, so the native chrome matches
+too: the title bar on Windows, and the window buttons and menus on macOS. `main.tsx` applies the
+saved choice before React renders, to avoid a flash of the wrong appearance. The reader's Auto
+theme follows the app's appearance, not the system's.
+
+Full screens (Today, a notebook, its flashcards) share one container, `SCREEN` in
+`src/lib/layout.ts`. It runs to 96rem with a 24 px gutter beside the sidebar. It is a CSS size
+container, so its grids add columns as the sidebar closes. The note editor is capped at 64rem.
+The reader keeps a measured line length (68 characters for text and Word) because it's for
+reading, and the notes panel takes the rest of the width.
+
 ### Demo mode
 
 `demo.html` boots the same app with `src/demo/backend.ts` installed through Tauri's

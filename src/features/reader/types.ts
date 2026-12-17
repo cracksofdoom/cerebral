@@ -29,6 +29,12 @@ export interface ReaderProps {
   onActivity: () => void;
   /** Facts found in the document itself (title, author, page count). */
   onMetadata: (metadata: DocumentMetadata) => void;
+  /**
+   * Whether the document's own navigation (table of contents, page thumbnails) is shown, for
+   * readers that have one. The reader screen owns the toggle; the reader draws the panel.
+   */
+  navigationOpen?: boolean;
+  onNavigationOpenChange?: (open: boolean) => void;
   ref?: Ref<ReaderHandle>;
 }
 
