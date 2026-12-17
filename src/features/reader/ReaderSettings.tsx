@@ -10,13 +10,13 @@ const THEMES: { value: ReaderThemeChoice; label: string; swatch: string }[] = [
   {
     value: "paper",
     label: "Paper",
-    swatch: "bg-[oklch(0.995_0.002_85)] text-[oklch(0.24_0.01_60)]",
+    swatch: "bg-white text-[oklch(0.205_0_0)]",
   },
   { value: "sepia", label: "Sepia", swatch: "bg-[oklch(0.95_0.03_80)] text-[oklch(0.32_0.04_60)]" },
   {
     value: "night",
     label: "Night",
-    swatch: "bg-[oklch(0.17_0.005_60)] text-[oklch(0.86_0.01_85)]",
+    swatch: "bg-black text-[oklch(0.86_0_0)]",
   },
 ];
 

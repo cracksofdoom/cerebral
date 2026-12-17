@@ -12,9 +12,9 @@ import type { ReaderProps } from "./types";
 
 /** Book text lives in an iframe, which can't see the app's CSS variables. */
 const BOOK_COLORS: Record<ReaderTheme, { text: string; link: string }> = {
-  paper: { text: "#2b2622", link: "#2f5596" },
+  paper: { text: "#171717", link: "#2f5596" },
   sepia: { text: "#4b3a28", link: "#6b4a1f" },
-  night: { text: "#ddd6cc", link: "#9db8e8" },
+  night: { text: "#d6d6d6", link: "#9db8e8" },
 };
 
 const SWIPE_PX = 50;

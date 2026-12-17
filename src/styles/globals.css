@@ -7,88 +7,90 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design tokens. Warm paper neutrals with a single ink-blue accent: the app should
- * recede so the material being studied is what holds attention.
+ * Design tokens. Pure white in light appearance and jet black in dark, with neutral greys
+ * between and a single ink-blue accent: the app should recede so the material being studied
+ * is what holds attention. Text stays a touch off black and off white, which reads more calmly
+ * than full contrast.
  */
 :root {
   --radius: 0.625rem;
 
-  --background: oklch(0.985 0.004 85);
-  --foreground: oklch(0.22 0.012 60);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.205 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.012 60);
+  --card-foreground: oklch(0.205 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.012 60);
+  --popover-foreground: oklch(0.205 0 0);
   --primary: oklch(0.42 0.11 255);
-  --primary-foreground: oklch(0.98 0.005 255);
-  --secondary: oklch(0.955 0.006 85);
-  --secondary-foreground: oklch(0.28 0.012 60);
-  --muted: oklch(0.955 0.006 85);
-  --muted-foreground: oklch(0.52 0.012 60);
-  --accent: oklch(0.94 0.012 255);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.269 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.5 0 0);
+  --accent: oklch(0.955 0.015 255);
   --accent-foreground: oklch(0.3 0.08 255);
   --destructive: oklch(0.56 0.2 27);
-  --border: oklch(0.905 0.008 80);
-  --input: oklch(0.885 0.008 80);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.88 0 0);
   --ring: oklch(0.55 0.1 255);
 
-  --sidebar: oklch(0.965 0.006 85);
-  --sidebar-foreground: oklch(0.3 0.012 60);
-  --sidebar-accent: oklch(0.925 0.008 85);
-  --sidebar-accent-foreground: oklch(0.22 0.012 60);
-  --sidebar-border: oklch(0.905 0.008 80);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.269 0 0);
+  --sidebar-accent: oklch(0.955 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
 
   --success: oklch(0.55 0.12 155);
   --warning: oklch(0.7 0.14 70);
 
   /* Reading surface (overridden per reader theme). */
-  --reader-bg: oklch(0.995 0.002 85);
-  --reader-fg: oklch(0.24 0.01 60);
-  --reader-muted: oklch(0.55 0.01 60);
+  --reader-bg: oklch(1 0 0);
+  --reader-fg: oklch(0.205 0 0);
+  --reader-muted: oklch(0.5 0 0);
 
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .dark {
-  --background: oklch(0.18 0.006 60);
-  --foreground: oklch(0.93 0.006 85);
-  --card: oklch(0.215 0.006 60);
-  --card-foreground: oklch(0.93 0.006 85);
-  --popover: oklch(0.23 0.006 60);
-  --popover-foreground: oklch(0.93 0.006 85);
+  --background: oklch(0 0 0);
+  --foreground: oklch(0.93 0 0);
+  --card: oklch(0.145 0 0);
+  --card-foreground: oklch(0.93 0 0);
+  --popover: oklch(0.18 0 0);
+  --popover-foreground: oklch(0.93 0 0);
   --primary: oklch(0.74 0.1 255);
   --primary-foreground: oklch(0.2 0.03 255);
-  --secondary: oklch(0.26 0.006 60);
-  --secondary-foreground: oklch(0.92 0.006 85);
-  --muted: oklch(0.26 0.006 60);
-  --muted-foreground: oklch(0.68 0.008 80);
-  --accent: oklch(0.3 0.03 255);
+  --secondary: oklch(0.205 0 0);
+  --secondary-foreground: oklch(0.92 0 0);
+  --muted: oklch(0.205 0 0);
+  --muted-foreground: oklch(0.68 0 0);
+  --accent: oklch(0.25 0.035 255);
   --accent-foreground: oklch(0.9 0.03 255);
   --destructive: oklch(0.65 0.19 25);
-  --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 13%);
+  --border: oklch(1 0 0 / 11%);
+  --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.6 0.08 255);
 
-  --sidebar: oklch(0.2 0.006 60);
-  --sidebar-foreground: oklch(0.88 0.006 85);
-  --sidebar-accent: oklch(0.26 0.006 60);
-  --sidebar-accent-foreground: oklch(0.95 0.006 85);
-  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar: oklch(0 0 0);
+  --sidebar-foreground: oklch(0.88 0 0);
+  --sidebar-accent: oklch(0.205 0 0);
+  --sidebar-accent-foreground: oklch(0.95 0 0);
+  --sidebar-border: oklch(1 0 0 / 11%);
 
   --success: oklch(0.7 0.13 155);
   --warning: oklch(0.78 0.13 75);
 
-  --reader-bg: oklch(0.17 0.005 60);
-  --reader-fg: oklch(0.88 0.008 85);
-  --reader-muted: oklch(0.62 0.008 80);
+  --reader-bg: oklch(0 0 0);
+  --reader-fg: oklch(0.88 0 0);
+  --reader-muted: oklch(0.62 0 0);
 }
 
 /* Reader themes are independent of the app theme, so sepia works in either. */
 [data-reader-theme="paper"] {
-  --reader-bg: oklch(0.995 0.002 85);
-  --reader-fg: oklch(0.24 0.01 60);
-  --reader-muted: oklch(0.55 0.01 60);
+  --reader-bg: oklch(1 0 0);
+  --reader-fg: oklch(0.205 0 0);
+  --reader-muted: oklch(0.5 0 0);
 }
 [data-reader-theme="sepia"] {
   --reader-bg: oklch(0.95 0.03 80);
@@ -96,9 +98,9 @@
   --reader-muted: oklch(0.52 0.04 60);
 }
 [data-reader-theme="night"] {
-  --reader-bg: oklch(0.17 0.005 60);
-  --reader-fg: oklch(0.86 0.01 85);
-  --reader-muted: oklch(0.6 0.01 80);
+  --reader-bg: oklch(0 0 0);
+  --reader-fg: oklch(0.86 0 0);
+  --reader-muted: oklch(0.6 0 0);
 }
 
 @theme inline {
