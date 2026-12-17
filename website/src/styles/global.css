@@ -99,7 +99,7 @@ p {
   padding: 0.6rem 1rem;
   border-radius: var(--radius-sm);
   background: var(--accent-fill);
-  color: #fff;
+  color: var(--accent-on-fill);
 }
 
 .skip-link:focus {
@@ -339,11 +339,12 @@ p {
 
 .button--prominent {
   background: var(--accent-fill);
-  color: #fff;
+  color: var(--accent-on-fill);
 }
 
 .button--prominent:hover {
-  background: color-mix(in srgb, var(--accent-fill) 88%, #000);
+  /* Toward the page, so it lightens ink on white and darkens it on black. */
+  background: color-mix(in srgb, var(--accent-fill) 85%, var(--bg));
   text-decoration: none;
 }
 

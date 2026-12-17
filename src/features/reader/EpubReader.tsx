@@ -12,9 +12,9 @@ import type { ReaderProps } from "./types";
 
 /** Book text lives in an iframe, which can't see the app's CSS variables. */
 const BOOK_COLORS: Record<ReaderTheme, { text: string; link: string }> = {
-  paper: { text: "#171717", link: "#2f5596" },
+  paper: { text: "#171717", link: "#171717" },
   sepia: { text: "#4b3a28", link: "#6b4a1f" },
-  night: { text: "#d6d6d6", link: "#9db8e8" },
+  night: { text: "#d6d6d6", link: "#d6d6d6" },
 };
 
 const SWIPE_PX = 50;
@@ -285,8 +285,13 @@ function applyTheme(
       color: "inherit !important",
       "line-height": "inherit !important",
     },
-    a: { color: `${colors.link} !important` },
-    "::selection": { background: "rgba(90, 130, 210, 0.3)" },
+    // Links are told apart by the underline, as in the app's own pages, not by a hue.
+    a: {
+      color: `${colors.link} !important`,
+      "text-decoration": "underline !important",
+      "text-underline-offset": "2px",
+    },
+    "::selection": { background: "rgba(128, 128, 128, 0.3)" },
   });
   rendition.themes.fontSize(`${fontSize}px`);
 }

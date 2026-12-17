@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
+import { Shelf } from "@/components/Shelf";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -122,7 +123,7 @@ function ContinueCard({ item }: { item: ContinueItem }) {
   return (
     <Link
       to={`/notebooks/${source.notebookId}/sources/${source.id}`}
-      className="group flex w-64 shrink-0 snap-start flex-col gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-primary/40"
+      className="group flex h-full flex-col gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-primary/40"
     >
       <div className="flex items-start gap-2.5">
         <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -151,14 +152,14 @@ function ContinueReading() {
   const items = data?.continueReading ?? [];
   if (!items.length) return null;
   return (
-    <section className="space-y-3">
-      <h2 className="text-sm font-medium text-muted-foreground">Continue where you left off</h2>
-      <div className="no-scrollbar -mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-1 md:-mx-6 md:px-6">
-        {items.map((item) => (
-          <ContinueCard key={item.source.id} item={item} />
-        ))}
-      </div>
-    </section>
+    <Shelf
+      title="Continue where you left off"
+      items={items}
+      keyOf={(item) => item.source.id}
+      render={(item) => <ContinueCard item={item} />}
+      // The same columns as the notebooks below, so the cards line up with them.
+      sizing="[--shelf-per:1] @xl:[--shelf-per:2] @4xl:[--shelf-per:3] @7xl:[--shelf-per:4]"
+    />
   );
 }
 

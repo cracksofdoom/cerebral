@@ -14,8 +14,9 @@ import {
 import { type ReactNode, useState } from "react";
 import { Link } from "react-router";
 import { EmptyState } from "@/components/EmptyState";
+import { Shelf } from "@/components/Shelf";
 import { Button } from "@/components/ui/button";
-import { galleryPath, isImage, learnShape, useImageShapes } from "@/features/gallery/images";
+import { galleryPath, isImage, learnShape } from "@/features/gallery/images";
 import { GoalBadge } from "@/features/goals/GoalBadge";
 import { useGoalStatuses } from "@/features/goals/queries";
 import { HIGHLIGHT_SWATCH } from "@/features/highlights/colors";
@@ -146,13 +147,13 @@ function ReadingTargets({ notebookId }: { notebookId: string }) {
 /** The newest images, a step into the gallery. */
 function ImagesPreview({ notebookId }: { notebookId: string }) {
   const { data: sources } = useSources(notebookId);
-  const shapeOf = useImageShapes();
   const images = sources?.filter(isImage) ?? [];
   if (!images.length) return null;
 
   return (
-    <Section
+    <Shelf
       title="Images"
+      className="space-y-2"
       action={
         <Button asChild variant="ghost" size="sm" className="-mr-2 text-muted-foreground">
           <Link to={galleryPath(notebookId)}>
@@ -161,34 +162,36 @@ function ImagesPreview({ notebookId }: { notebookId: string }) {
           </Link>
         </Button>
       }
-    >
-      <ul className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 md:-mx-6 md:px-6">
-        {images.slice(0, 12).map((image) => (
-          <li key={image.id} className="shrink-0">
-            <Link
-              to={galleryPath(notebookId, image.id)}
-              state={{ viewer: true }}
-              className="relative block h-28 overflow-hidden rounded-lg bg-muted ring-offset-2 ring-offset-background outline-none after:pointer-events-none after:absolute after:inset-0 after:rounded-lg after:ring-1 after:ring-foreground/8 after:ring-inset focus-visible:ring-2 focus-visible:ring-ring md:h-32"
-              style={{
-                aspectRatio: String(Math.min(2.5, Math.max(0.6, 1 / (shapeOf(image.id) ?? 0.75)))),
-              }}
-            >
-              {image.filePath && (
-                <img
-                  src={fileUrl(image.filePath)}
-                  alt={image.title}
-                  loading="lazy"
-                  decoding="async"
-                  draggable={false}
-                  onLoad={(event) => learnShape(image.id, event.currentTarget)}
-                  className="size-full object-cover"
-                />
-              )}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Section>
+      items={images.slice(0, 12)}
+      keyOf={(image) => image.id}
+      // Every tile the same shape, cropped to fill, so the row reads as one even strip; the
+      // gallery shows each image whole.
+      render={(image) => (
+        <Link
+          to={galleryPath(notebookId, image.id)}
+          state={{ viewer: true }}
+          className="group block rounded-lg ring-offset-2 ring-offset-background outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span className="relative block aspect-[4/3] overflow-hidden rounded-lg bg-muted after:pointer-events-none after:absolute after:inset-0 after:rounded-lg after:ring-1 after:ring-foreground/8 after:ring-inset">
+            {image.filePath && (
+              <img
+                src={fileUrl(image.filePath)}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                onLoad={(event) => learnShape(image.id, event.currentTarget)}
+                className="size-full object-cover"
+              />
+            )}
+          </span>
+          <span className="mt-1.5 block truncate px-0.5 text-xs text-muted-foreground group-hover:text-foreground">
+            {image.title}
+          </span>
+        </Link>
+      )}
+      sizing="[--shelf-gap:0.5rem] [--shelf-per:2] @lg:[--shelf-per:3] @2xl:[--shelf-per:4] @4xl:[--shelf-per:5] @6xl:[--shelf-per:6]"
+    />
   );
 }
 

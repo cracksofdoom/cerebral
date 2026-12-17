@@ -29,11 +29,12 @@
   --fill: rgba(120, 112, 104, 0.2);
   --fill-2: rgba(120, 112, 104, 0.1);
 
-  /* Accent: the app's blue */
-  --accent: #1d4d87;
-  --accent-fill: #1d4d87; /* prominent buttons, white text */
-  --accent-text: #1d4d87; /* links */
-  --accent-tint: rgba(29, 77, 135, 0.1);
+  /* Accent: the app's ink, near black here and near white in dark appearance */
+  --accent: #171717;
+  --accent-fill: #171717; /* prominent buttons */
+  --accent-on-fill: #ffffff; /* text on them */
+  --accent-text: #171717; /* links, told apart by their underline */
+  --accent-tint: rgba(23, 23, 23, 0.06);
 
   /* Highlighter marks, as in the reader */
   --mark-yellow: #fde68a;
@@ -86,10 +87,11 @@
     --separator: rgba(234, 232, 227, 0.12);
     --fill: rgba(150, 144, 138, 0.3);
     --fill-2: rgba(150, 144, 138, 0.16);
-    --accent: #7faee9;
-    --accent-fill: #2a5f9e;
-    --accent-text: #8db8ee;
-    --accent-tint: rgba(127, 174, 233, 0.14);
+    --accent: #ededed;
+    --accent-fill: #ededed;
+    --accent-on-fill: #0a0a0a;
+    --accent-text: #ededed;
+    --accent-tint: rgba(237, 237, 237, 0.1);
     --mark-yellow: #f6d66b;
     --mark-green: #a7e8be;
     --mark-blue: #a9cbf5;
